@@ -83,6 +83,41 @@ export async function summarizeMeeting(
   return splitMeetingTitle(await askAi(meetingPrompt(transcript, day, title), access, { timeoutMs: 120_000 }));
 }
 
+/**
+ * 회의록(MYH-287). 요약은 세 줄 · 결정 · 할 일만 추린다. 회의록은 남에게 돌릴 수 있는
+ * 정식 양식이다 - 안건별 논의 내용까지 적는다. when 은 「2026-11-28 14:00 ~ 15:10」 꼴
+ */
+export function minutesPrompt(transcript: string, { when, title }: { when: string; title: string }) {
+  return `다음은 「${title}」 회의(${when}, 한국)를 받아쓴 대본이다. 받아쓰기라 틀린 글자가 있을 수 있다 -
+앞뒤 흐름으로 바로잡되, 대본에 없는 내용은 지어내지 않는다. 「[녹음 끊김 …]」 은 녹음이 빠진 구간이다.
+
+이 대본으로 정식 회의록을 한국어 마크다운으로 써라. 아래 양식만 쓰고 앞뒤에 다른 말은 붙이지 않는다.
+문장은 「~함」 · 「~하기로 함」 처럼 짧은 보고체로 쓴다.
+
+## 회의 개요
+- 회의명: (내용에 맞게 다듬어도 된다)
+- 일시: ${when}
+- 참석자: 대본에서 이름 · 직함을 알 수 있는 사람만. 모르면 「대본에서 확인되지 않음」
+## 안건
+번호 목록.
+## 논의 내용
+안건마다 「### 1. 안건 이름」 아래에 누가 무엇을 말했는지 요점을 목록으로.
+## 결정 사항
+목록. 없으면 「없음」.
+## 할 일
+| 담당 | 할 일 | 기한 |
+표. 모르는 칸은 「-」. 없으면 표 대신 「없음」.
+## 기타
+다음 회의 · 남은 쟁점 · 녹음이 빠진 구간. 없으면 이 절은 쓰지 않는다.
+
+대본:
+${clip(transcript)}`;
+}
+
+export async function writeMinutes(transcript: string, meta: { when: string; title: string }, access: AiAccess) {
+  return (await askAi(minutesPrompt(transcript, meta), access, { timeoutMs: 180_000 })).trim();
+}
+
 /** 호출어(MYH-267)의 처음 값 */
 export const DEFAULT_WAKE_WORDS = ["비서"];
 

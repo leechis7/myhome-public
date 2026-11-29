@@ -9,6 +9,7 @@ import { BOOK_STATUS_LABELS, findBook, type BookStatus } from "@/lib/books";
 import BookAiButton from "@/components/admin/BookAiButton";
 import DictateButton from "@/components/admin/DictateButton";
 import { siteAi } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "독서 노트",
@@ -119,9 +120,9 @@ export default async function ReadingNotePage({
           placeholder="읽으며 적은 것, 다 읽고 남은 것. 마크다운으로 씁니다. 비우면 공개 화면에서 노트가 빠집니다."
           textareaClassName={`${field} font-mono leading-relaxed`}
         />
-        <button type="submit" className={primary}>
+        <SubmitButton className={primary}>
           저장
-        </button>
+        </SubmitButton>
       </form>
     </Container>
   );

@@ -106,6 +106,48 @@ body {
   }
 }
 
+/* 폼 버튼을 누른 뒤 처리하는 동안 버튼 자리에 도는 표시(SubmitButton). 0.2초 뒤에
+   띄운다 - 빨리 끝나면 깜빡이지 않게. 글자는 투명하게만 해 버튼 크기를 지킨다 */
+@keyframes submit-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes submit-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes submit-hide {
+  to {
+    opacity: 0;
+  }
+}
+.submit-spinner {
+  display: none;
+}
+[data-busy]:not(.absolute, .fixed) {
+  position: relative;
+}
+[data-busy] > .submit-spinner {
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.1em;
+  height: 1.1em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 9999px;
+  opacity: 0;
+  animation:
+    submit-show 0s 200ms forwards,
+    submit-spin 0.7s linear infinite;
+}
+[data-busy] > .submit-label {
+  animation: submit-hide 0s 200ms forwards;
+}
+
 /* 코드 하이라이팅 (rehype-highlight가 붙이는 hljs-* 클래스).
    테마 CSS 파일을 가져오는 대신 라이트/다크에 맞춘 색을 직접 정의한다. */
 :root {

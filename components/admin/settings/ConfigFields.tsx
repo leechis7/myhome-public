@@ -6,6 +6,7 @@ import {
   siteConfig,
   type SettingName,
 } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -218,9 +219,9 @@ export default async function ConfigFields({
         })}
         {/* 「저장」 만 쓰면 위 사이트 정보의 단추와 이름이 겹친다 */}
         {editable ? (
-          <button type="submit" className={primary}>
+          <SubmitButton className={primary}>
             {label} 저장
-          </button>
+          </SubmitButton>
         ) : null}
       </form>
     </div>

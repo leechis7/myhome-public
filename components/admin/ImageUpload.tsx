@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import ImagePicker from "@/components/admin/ImagePicker";
 import { uploadImage, type UploadState } from "@/app/admin/posts/actions";
+import SubmitButton from "@/components/SubmitButton";
 
 /**
  * 본문에 넣을 이미지를 올린다.
@@ -56,15 +57,14 @@ export default function ImageUpload({
         )}
         <input type="hidden" name="kind" value={kind} />
         <ImagePicker />
-        <button
-          type="submit"
+        <SubmitButton
           disabled={pending}
           className="mt-3 rounded-lg border border-border px-4 py-2 text-sm transition-colors hover:bg-foreground/5 disabled:opacity-50"
         >
           {/* 그냥 "올리기" 로 두면 짧은 글 화면에서 글을 내는 단추와
               이름이 같아진다. 눈으로도 화면 낭독기로도 갈라지지 않는다. */}
           {pending ? "올리는 중…" : "이미지 올리기"}
-        </button>
+        </SubmitButton>
       </form>
 
       {state.error ? (

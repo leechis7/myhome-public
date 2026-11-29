@@ -57,6 +57,34 @@
       "when": 1792126216427,
       "tag": "0007_meetings",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792126217427,
+      "tag": "0008_work_role_duties",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792126218427,
+      "tag": "0009_meeting_minutes",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792126219427,
+      "tag": "0010_meeting_relistening",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1792126220427,
+      "tag": "0011_meeting_transcripts",
+      "breakpoints": true
     }
   ]
 }

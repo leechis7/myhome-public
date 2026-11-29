@@ -17,6 +17,7 @@ import {
 } from "@/lib/books";
 import { BOOK_CATEGORY, BOOK_KIND, codesHref } from "@/lib/codes/groups";
 import type { Code } from "@/lib/db";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -217,9 +218,9 @@ function BookItem({
             <BookLookup source={lookupSource} initial={book.title} />
             <Fields book={book} kinds={kinds} categories={categories} aiReady={aiReady} />
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="submit" className={primary}>
+              <SubmitButton className={primary}>
                 저장
-              </button>
+              </SubmitButton>
               {/* 노트는 길어서 따로 쓴다(MYH-211) */}
               <Link href={`/admin/books/${book.id}`} className={button}>
                 {book.hasNote ? "독서 노트 고치기 →" : "독서 노트 쓰기 →"}
@@ -321,9 +322,9 @@ export default function BookEditor({
         >
           <BookLookup source={lookupSource} />
           <Fields kinds={kinds} categories={categories} aiReady={aiReady} />
-          <button type="submit" className={`${primary} mt-3`}>
+          <SubmitButton className={`${primary} mt-3`}>
             추가
-          </button>
+          </SubmitButton>
         </form>
       </details>
 
@@ -367,9 +368,9 @@ export default function BookEditor({
               aria-label="목록 검색"
               className={`${field} min-w-0 flex-1`}
             />
-            <button type="submit" className={button}>
+            <SubmitButton className={button}>
               검색
-            </button>
+            </SubmitButton>
             {filtering ? (
               <Link href="/admin/books#books" className={button}>
                 전체 보기

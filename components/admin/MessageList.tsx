@@ -7,6 +7,7 @@ import {
 import DeleteButton from "@/components/admin/DeleteButton";
 import { formatDateTime } from "@/lib/format";
 import type { Message } from "@/lib/db";
+import SubmitButton from "@/components/SubmitButton";
 
 export default function MessageList({ rows }: { rows: Message[] }) {
   if (rows.length === 0) {
@@ -67,12 +68,11 @@ export default function MessageList({ rows }: { rows: Message[] }) {
                   name="read"
                   value={message.readAt ? "0" : "1"}
                 />
-                <button
-                  type="submit"
+                <SubmitButton
                   className="text-xs text-foreground/60 transition-colors hover:text-foreground"
                 >
                   {message.readAt ? "읽음 취소" : "읽음"}
-                </button>
+                </SubmitButton>
               </form>
               <form action={deleteMessage}>
                 <input type="hidden" name="id" value={message.id} />

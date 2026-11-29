@@ -14,6 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import { listMemos } from "@/lib/my-space/memos";
 import { hasSecretKey } from "@/lib/security/secret-crypto";
 import { currentWebhook, inboxReady, webhookUrl } from "@/lib/telegram/bot";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "메모",
@@ -73,9 +74,9 @@ export default async function MemosPage({
           placeholder="떠오른 것 한 줄"
           className={field}
         />
-        <button type="submit" className={primary}>
+        <SubmitButton className={primary}>
           메모하기
-        </button>
+        </SubmitButton>
       </form>
 
       {rows.length === 0 ? (
@@ -106,9 +107,9 @@ export default async function MemosPage({
                 {!memo.movedAt && memo.content !== null ? (
                   <form action={moveMemoAction}>
                     <input type="hidden" name="id" value={memo.id} />
-                    <button type="submit" className={button}>
+                    <SubmitButton className={button}>
                       일기로 옮기기
-                    </button>
+                    </SubmitButton>
                   </form>
                 ) : null}
                 {memo.content !== null ? (
@@ -126,9 +127,9 @@ export default async function MemosPage({
                         aria-label="메모 고치기"
                         className={field}
                       />
-                      <button type="submit" className={primary}>
+                      <SubmitButton className={primary}>
                         저장
-                      </button>
+                      </SubmitButton>
                     </form>
                   </details>
                 ) : null}

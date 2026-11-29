@@ -26,6 +26,7 @@ import AiFillButton from "./AiFillButton";
 import ProofreadPanel from "./ProofreadPanel";
 import { codesHref, SERIES } from "@/lib/codes/groups";
 import type { Code, Post } from "@/lib/db";
+import SubmitButton, { FormBusy } from "@/components/SubmitButton";
 
 const field =
   "mt-2 w-full rounded-lg border border-border bg-transparent px-3 py-2.5 text-sm outline-none focus:border-foreground/40";
@@ -217,6 +218,8 @@ export default function PostForm({
             onCreated: setId,
           }}
         />
+        {/* 폼 밖의 저장 버튼에 처리 중임을 알린다 */}
+        <FormBusy id="post-form" />
       </form>
 
       {/* 첨부는 저장 단추 위에 둔다. 폼 안에 폼을 넣을 수 없어서 이 칸은
@@ -260,11 +263,10 @@ export default function PostForm({
         {scheduled ? (
           // 예약해 둔 글. 저장은 시각까지 함께 저장한다
           <>
-            <button type="submit" form="post-form" className={primary}>
+            <SubmitButton form="post-form" className={primary}>
               저장
-            </button>
-            <button
-              type="submit"
+            </SubmitButton>
+            <SubmitButton
               form="post-form"
               name="publish"
               value="now"
@@ -272,9 +274,8 @@ export default function PostForm({
               title="기다리지 않고 지금 공개합니다"
             >
               지금 발행
-            </button>
-            <button
-              type="submit"
+            </SubmitButton>
+            <SubmitButton
               form="post-form"
               name="unschedule"
               value="1"
@@ -282,27 +283,25 @@ export default function PostForm({
               title="예약을 거두고 임시저장으로 돌립니다"
             >
               예약 취소
-            </button>
+            </SubmitButton>
           </>
         ) : everPublished ? (
           // 한 번 낸 글은 공개 여부를 오른쪽 토글로 다룬다. 저장은 저장만 한다.
-          <button type="submit" form="post-form" className={primary}>
+          <SubmitButton form="post-form" className={primary}>
             저장
-          </button>
+          </SubmitButton>
         ) : (
           <>
-            <button
-              type="submit"
+            <SubmitButton
               form="post-form"
               name="publish"
               value="1"
               className={primary}
             >
               {willSchedule ? "예약 발행" : "발행하기"}
-            </button>
+            </SubmitButton>
             {/* 다 썼지만 나만 볼 글. 임시저장과 다르다 */}
-            <button
-              type="submit"
+            <SubmitButton
               form="post-form"
               name="audience"
               value="private"
@@ -310,16 +309,15 @@ export default function PostForm({
               title="나만 볼 수 있게 냅니다. 방문자에게는 없는 글입니다"
             >
               나만 보기
-            </button>
-            <button
-              type="submit"
+            </SubmitButton>
+            <SubmitButton
               form="post-form"
               name="draft"
               value="1"
               className={button}
             >
               임시저장
-            </button>
+            </SubmitButton>
           </>
         )}
         <Link href="/admin/posts" className={button}>
@@ -331,8 +329,7 @@ export default function PostForm({
             {/* 예약 글은 왼쪽의 지금 발행 · 예약 취소로 다룬다 */}
             {/* 올리고 내리는 것을 한 자리에서. 발행일은 건드리지 않는다 */}
             {everPublished ? (
-              <button
-                type="submit"
+              <SubmitButton
                 form="post-form"
                 name="visibility"
                 value={post.published ? "down" : "up"}
@@ -344,13 +341,12 @@ export default function PostForm({
                 }
               >
                 {post.published ? "글 내리기" : "글 올리기"}
-              </button>
+              </SubmitButton>
             ) : null}
             {/* 공개와 나만 보기를 오간다. 낸 적 없는 글은 이걸 누르면
                   함께 낸다 — 그래야 내 눈에 보인다 */}
             {scheduled ? null : (
-              <button
-                type="submit"
+              <SubmitButton
                 form="post-form"
                 name="audience"
                 value={post.private ? "public" : "private"}
@@ -362,7 +358,7 @@ export default function PostForm({
                 }
               >
                 {post.private ? "공개로" : "나만 보기로"}
-              </button>
+              </SubmitButton>
             )}
             {/* 지우기는 폼 내용을 안 본다. formNoValidate 가 없으면 제목이나
                 본문이 비었을 때 브라우저가 전송 자체를 막아, 그림만 올리고

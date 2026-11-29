@@ -7,6 +7,7 @@ import { codesHref, SKILL_CATEGORY } from "@/lib/codes/groups";
 import type { Code } from "@/lib/db";
 import type { SkillRow } from "@/lib/profile/skills";
 import { groupByCategory } from "@/lib/codes/category";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -89,9 +90,9 @@ export default function SkillEditor({
             defaultValue={(rows.length + 1) * 10}
             className={field}
           />
-          <button type="submit" className={button}>
+          <SubmitButton className={button}>
             추가
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </>

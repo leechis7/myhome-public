@@ -1,4 +1,5 @@
 import { setCommentHiddenAction } from "@/app/blog/comment-actions";
+import SubmitButton from "@/components/SubmitButton";
 
 /**
  * 숨기기 ↔ 보이기(MYH-252). 관리자에게만 보인다. 숨긴 글이면 「🚫 숨김 · 까닭」 을
@@ -27,9 +28,9 @@ export default function HideCommentButton({
           🚫 숨김{reason ? ` · ${reason}` : ""}
         </span>
       ) : null}
-      <button type="submit" className="text-xs text-faint transition-colors hover:text-foreground">
+      <SubmitButton className="text-xs text-faint transition-colors hover:text-foreground">
         {hidden ? "보이기" : "숨기기"}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

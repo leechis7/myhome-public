@@ -51,8 +51,8 @@ function Field({
   );
 }
 
-/** 추가 폼과 수정 폼이 같은 칸을 쓴다 */
-function Fields({ project }: { project?: Project }) {
+/** 추가 폼과 수정 폼이 같은 칸을 쓴다. 역할 · 담당 업무는 수행 업무에만 있다 */
+function Fields({ project, kind }: { project?: Project; kind: ProjectKind }) {
   // 한 화면에 여러 벌이 뜬다. 벌마다 다른 id 를 받는다.
   const id = useId();
 
@@ -86,6 +86,29 @@ function Fields({ project }: { project?: Project }) {
           className={field}
         />
       </Field>
+      {kind === "work" ? (
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <Field id={id} name="role" label="역할">
+            <input
+              id={`${id}-role`}
+              name="role"
+              defaultValue={project?.role ?? ""}
+              placeholder="PM, 개발자"
+              className={field}
+            />
+          </Field>
+          <Field id={id} name="duties" label="담당 업무">
+            <textarea
+              id={`${id}-duties`}
+              name="duties"
+              defaultValue={project?.duties ?? ""}
+              placeholder="요구 분석, 화면 설계, 개발"
+              rows={2}
+              className={field}
+            />
+          </Field>
+        </div>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field id={id} name="url" label="사이트 주소">
           <input
@@ -198,7 +221,10 @@ function Row({ project, collapsed }: { project: Project; collapsed: boolean }) {
       }
     >
       <input type="hidden" name="id" value={project.id} />
-      <Fields project={project} />
+      <Fields
+        project={project}
+        kind={project.kind === "project" ? "project" : "work"}
+      />
     </ActionForm>
   );
   if (!collapsed)
@@ -228,7 +254,7 @@ function AddForm({ kind }: { kind: ProjectKind }) {
       <p className="text-sm font-medium text-foreground/70">
         {kind === "project" ? "프로젝트 추가" : "수행 업무 추가"}
       </p>
-      <Fields />
+      <Fields kind={kind} />
     </ActionForm>
   );
 }

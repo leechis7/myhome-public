@@ -1,6 +1,7 @@
 import { saveMorePromptAction } from "@/app/admin/settings/actions";
 import { MORE_PROMPTS as PROMPTS } from "@/lib/site/more-prompts";
 import { envSetting, promptSetting } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 const button =
   "rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:bg-foreground/5";
@@ -54,13 +55,13 @@ export default async function MorePromptSettings({ notice }: { notice: (anchor: 
                     className="w-full rounded-lg border border-border bg-transparent px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-foreground/40"
                   />
                   <div className="flex flex-wrap gap-2">
-                    <button type="submit" className={primary}>
+                    <SubmitButton className={primary}>
                       프롬프트 저장
-                    </button>
+                    </SubmitButton>
                     {stored ? (
-                      <button type="submit" name="reset" value="1" className={button}>
+                      <SubmitButton name="reset" value="1" className={button}>
                         처음 값으로
-                      </button>
+                      </SubmitButton>
                     ) : null}
                   </div>
                 </form>

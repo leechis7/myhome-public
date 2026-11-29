@@ -109,6 +109,9 @@ export default async function ResumePage() {
     (s) => has[s] && (admin || r.publicSections.includes(s)),
   );
   const number = (s: ResumeSection) => shown.indexOf(s) + 1;
+  // 수행 업무 표의 역할 · 담당 업무 열을 둘까
+  const workHasRole = work.some((w) => w.role);
+  const workHasDuties = work.some((w) => w.duties);
 
   // 절 머리. 컴포넌트가 아니라 함수로 부른다(렌더 안에서 컴포넌트를 만들지 않는다)
   const title = (section: ResumeSection, right?: ReactNode) => {
@@ -282,14 +285,34 @@ export default async function ResumePage() {
         {shown.includes("work") ? (
           <section>
             {title("work")}
-            <Table columns={["기간", "프로젝트", "내용", "기술"]} widths={["10.5rem", "11rem", "", "9rem"]}>
+            {/* 역할 · 담당 업무 열은 한 줄이라도 적었을 때만 둔다 - 다 비면 빈 열이 자리만 먹는다 */}
+            <Table
+              columns={[
+                "기간",
+                "프로젝트",
+                ...(workHasRole ? ["역할"] : []),
+                "내용",
+                ...(workHasDuties ? ["담당 업무"] : []),
+                "기술",
+              ]}
+              widths={[
+                "10.5rem",
+                "11rem",
+                ...(workHasRole ? ["6rem"] : []),
+                "",
+                ...(workHasDuties ? [""] : []),
+                "9rem",
+              ]}
+            >
               {work.map((w) => (
                 <tr key={w.id} data-print-keep>
                   <td className={`${cell} text-center tabular-nums whitespace-nowrap`}>
                     {projectPeriod(w.startedOn, w.endedOn)}
                   </td>
                   <td className={`${cell} font-medium`}>{w.name}</td>
+                  {workHasRole ? <td className={`${cell} text-center`}>{w.role}</td> : null}
                   <td className={cell}>{w.summary}</td>
+                  {workHasDuties ? <td className={`${cell} whitespace-pre-line`}>{w.duties}</td> : null}
                   <td className={`${cell} text-xs`}>{w.stack.join(", ")}</td>
                 </tr>
               ))}

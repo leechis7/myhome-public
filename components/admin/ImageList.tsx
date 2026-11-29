@@ -9,6 +9,7 @@ import {
 } from "@/lib/uploads/image-usage";
 import { fillField } from "./fill-field";
 import { formatBytes } from "@/lib/uploads/limits";
+import SubmitButton from "@/components/SubmitButton";
 
 export type ImageRow = {
   id: number;
@@ -146,8 +147,7 @@ export default function ImageList({
                     className="flex items-center gap-1"
                   >
                     <input type="hidden" name="id" value={row.id} />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       name="turn"
                       value="left"
                       aria-label={`${row.filename ?? "그림"} 왼쪽으로 돌리기`}
@@ -155,9 +155,8 @@ export default function ImageList({
                       className="rounded-lg border border-border px-2 py-1.5 text-xs transition-colors hover:bg-foreground/5"
                     >
                       ↺
-                    </button>
-                    <button
-                      type="submit"
+                    </SubmitButton>
+                    <SubmitButton
                       name="turn"
                       value="right"
                       aria-label={`${row.filename ?? "그림"} 오른쪽으로 돌리기`}
@@ -165,7 +164,7 @@ export default function ImageList({
                       className="rounded-lg border border-border px-2 py-1.5 text-xs transition-colors hover:bg-foreground/5"
                     >
                       ↻
-                    </button>
+                    </SubmitButton>
                   </form>
                 ) : null}
                 <button

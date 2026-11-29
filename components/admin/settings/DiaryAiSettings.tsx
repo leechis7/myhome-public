@@ -1,5 +1,6 @@
 import { saveDiaryAiAction } from "@/app/admin/settings/actions";
 import { envSetting, diaryAiOn } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 const primary =
   "rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90";
@@ -34,9 +35,9 @@ export default async function DiaryAiSettings({ notice }: { notice?: string }) {
             <input type="checkbox" name="on" value="1" defaultChecked={on} />
             그날 메모로 일기 초안 만들기를 쓴다
           </label>
-          <button type="submit" className={primary}>
+          <SubmitButton className={primary}>
             저장
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

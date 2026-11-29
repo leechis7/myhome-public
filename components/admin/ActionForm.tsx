@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import SaveNote from "@/components/admin/SaveNote";
 import type { ActionState } from "@/app/admin/actions";
+import SubmitButton from "@/components/SubmitButton";
 
 /**
  * 고치고 나서 고쳐졌다고 알리는 폼.
@@ -42,9 +43,9 @@ export default function ActionForm({
     <form action={formAction} className={className}>
       {children}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="submit" className={buttonClassName}>
+        <SubmitButton className={buttonClassName}>
           {submit}
-        </button>
+        </SubmitButton>
         {/* 지우기는 알리지 않는다. 줄이 사라지는 것이 곧 알림이고,
             누르기 전에 묻는 창도 이미 있다. */}
         {extra}

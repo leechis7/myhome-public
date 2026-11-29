@@ -4,6 +4,7 @@ import {
   saveCalendarAction,
 } from "@/app/admin/calendar/actions";
 import { calendarsFromEnv, getCalendars } from "@/lib/my-space/calendar";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -78,9 +79,9 @@ export default async function CalendarSettings({ notice }: { notice?: string }) 
             저장하면 지금 있는 주소를 모두 바꿉니다. 이 주소를 아는 사람은 일정을 볼 수
             있으니 남에게 보이지 마세요.
           </p>
-          <button type="submit" className={primary}>
+          <SubmitButton className={primary}>
             캘린더 연결
-          </button>
+          </SubmitButton>
         </form>
       </details>
       {urls.length > 0 ? (

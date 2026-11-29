@@ -22,6 +22,7 @@ import {
 import { needsBadge, postState } from "@/lib/posts/state";
 import { formatDate } from "@/lib/posts";
 import type { Post } from "@/lib/db";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -171,32 +172,29 @@ export default function NoteEditor({
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <button
-                    type="submit"
+                  <SubmitButton
                     form={`note-form-${note.id}`}
                     className={button}
                   >
                     저장
-                  </button>
+                  </SubmitButton>
                   <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-                    <button
-                      type="submit"
+                    <SubmitButton
                       form={`note-form-${note.id}`}
                       name="visibility"
                       value={note.published ? "down" : "up"}
                       className={button}
                     >
                       {note.published ? "글 내리기" : "글 올리기"}
-                    </button>
-                    <button
-                      type="submit"
+                    </SubmitButton>
+                    <SubmitButton
                       form={`note-form-${note.id}`}
                       name="audience"
                       value={note.private ? "public" : "private"}
                       className={button}
                     >
                       {note.private ? "공개로" : "나만 보기로"}
-                    </button>
+                    </SubmitButton>
                     {/* 지우기는 폼 내용을 안 본다. formNoValidate 가 없으면 본문이
                     빈 초안을 지울 길이 없다(MYH-145 와 같은 이유). */}
                     <DeleteButton

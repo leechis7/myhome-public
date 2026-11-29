@@ -25,6 +25,7 @@ import { todayInSeoul } from "@/lib/profile/resume-sections";
 import { hasSecretKey } from "@/lib/security/secret-crypto";
 import { todoEventsBetween } from "@/lib/my-space/todos";
 import type { TodoEvent } from "@/lib/my-space/todo-dates";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "일정",
@@ -143,9 +144,9 @@ export default async function CalendarPage({
           {urls.length > 0 ? (
             <form action={refreshCalendarAction}>
               <input type="hidden" name="back" value={here} />
-              <button type="submit" className={button} title="구글 캘린더에서 바로 다시 가져오기">
+              <SubmitButton className={button} title="구글 캘린더에서 바로 다시 가져오기">
                 ↻ 새로 고침
-              </button>
+              </SubmitButton>
             </form>
           ) : null}
         </div>

@@ -39,10 +39,11 @@ description: 내 홈페이지(myhome)의 할 일 · 메모 · 일정 · 회의�
 
 - 목록: `myhome-api.sh GET '/api/v1/meetings?limit=20'` → `{ meetings: [...] }`. 최근 회의부터.
   항목은 `id · title · startedAt · endedAt · source · chunks · hasSummary`
-- 회의 하나: `myhome-api.sh GET /api/v1/meetings/12` → `title · summary · transcript · handoff`.
-  `summary` 는 AI 요약(없으면 null), `transcript` 는 받아쓴 대본 전체
-- 「회의록 봐봐」 처럼 회의를 지정하지 않으면 목록에서 가장 최근 회의를 연다. 요약이 있으면 요약을
-  먼저 보고, 세부 내용이 필요할 때 대본을 본다
+- 회의 하나: `myhome-api.sh GET /api/v1/meetings/12` → `title · summary · minutes · transcript · handoff`.
+  `summary` 는 AI 요약, `minutes` 는 정식 회의록(개요 · 안건 · 논의 · 결정 · 할 일, 없으면 null),
+  `transcript` 는 받아쓴 대본 전체
+- 「회의록 봐봐」 처럼 회의를 지정하지 않으면 목록에서 가장 최근 회의를 연다. 회의록을 달라면
+  `minutes` 를, 짧게 물으면 요약을 먼저 보고, 세부 내용이 필요할 때 대본을 본다
 - 등록 · 수정 · 삭제는 할 수 없다
 
 ## 글 초안

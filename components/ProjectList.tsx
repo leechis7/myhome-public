@@ -45,9 +45,20 @@ export default async function ProjectList({
               ) : null}
             </div>
 
+            {project.role ? (
+              <p className="mt-1 text-sm text-muted">{project.role}</p>
+            ) : null}
+
             {project.summary ? (
               <p className="mt-2 text-sm leading-relaxed text-foreground/70">
                 {project.summary}
+              </p>
+            ) : null}
+
+            {project.duties ? (
+              <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-foreground/70">
+                <span className="text-muted">담당 업무 · </span>
+                {project.duties}
               </p>
             ) : null}
 

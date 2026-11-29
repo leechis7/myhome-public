@@ -22,6 +22,7 @@ import { envSetting, storedSetting } from "@/lib/site/settings";
 import { saveEditorAction } from "@/app/admin/settings/actions";
 import { DEFAULT_EDITOR, EDITORS, EDITOR_LABELS, editorOf } from "@/lib/posts/editor-kinds";
 import OpenHashDetails from "@/components/admin/OpenHashDetails";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "환경설정",
@@ -88,12 +89,11 @@ export default async function AdminIntegrationsPage({
                 마크다운입니다
               </span>
             </label>
-            <button
-              type="submit"
+            <SubmitButton
               className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
             >
               편집기 저장
-            </button>
+            </SubmitButton>
           </form>
           )}
         </Integration>

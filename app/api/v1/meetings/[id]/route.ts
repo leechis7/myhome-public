@@ -5,7 +5,7 @@ import { hasSecretKey } from "@/lib/security/secret-crypto";
 /**
  * 홈페이지 API · 회의 하나(MYH-282). 토큰이 있어야 한다. 읽기 전용.
  *
- *   GET   제목 · 요약 · 대본(조각을 차례대로 이은 글) · 오픈클로에 맡긴 결과
+ *   GET   제목 · 요약 · 회의록(MYH-287) · 대본(조각을 차례대로 이은 글) · 오픈클로에 맡긴 결과
  */
 export const dynamic = "force-dynamic";
 
@@ -24,6 +24,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     endedAt: m.endedAt,
     source: m.source,
     summary: m.summary,
+    minutes: m.minutes,
     transcript: m.chunks.map((c) => c.text).filter(Boolean).join("\n"),
     handoff: m.handoff,
   });

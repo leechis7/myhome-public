@@ -1,6 +1,7 @@
 import { saveTodoPromptAction } from "@/app/admin/settings/actions";
 import { DEFAULT_TODO_PROMPT } from "@/lib/telegram/classify";
 import { envSetting, todoAiPrompt } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 const button =
   "rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:bg-foreground/5";
@@ -57,13 +58,13 @@ export default async function TodoPromptSettings({ notice }: { notice?: string }
             />
             <p className="text-xs text-muted">{stored ? "● 바꾼 프롬프트를 씁니다" : "○ 처음 값을 씁니다"}</p>
             <div className="flex flex-wrap gap-2">
-              <button type="submit" className={primary}>
+              <SubmitButton className={primary}>
                 프롬프트 저장
-              </button>
+              </SubmitButton>
               {stored ? (
-                <button type="submit" name="reset" value="1" className={button}>
+                <SubmitButton name="reset" value="1" className={button}>
                   처음 값으로
-                </button>
+                </SubmitButton>
               ) : null}
             </div>
           </form>

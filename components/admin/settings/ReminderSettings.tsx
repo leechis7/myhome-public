@@ -1,5 +1,6 @@
 import { saveRemindersAction } from "@/app/admin/settings/actions";
 import { envSetting, remindersOn } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 const primary =
   "rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90";
@@ -34,9 +35,9 @@ export default async function ReminderSettings({ notice }: { notice?: string }) 
             <input type="checkbox" name="on" value="1" defaultChecked={on} />
             할 일 · 일정을 미리 알린다
           </label>
-          <button type="submit" className={primary}>
+          <SubmitButton className={primary}>
             저장
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

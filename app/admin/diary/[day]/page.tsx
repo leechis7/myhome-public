@@ -19,6 +19,7 @@ import DiaryDraftButton from "@/components/admin/DiaryDraftButton";
 import DiaryVoiceButton from "@/components/admin/DiaryVoiceButton";
 import { memosOfDay } from "@/lib/my-space/memos";
 import { diaryAiOn, siteAi } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "일기",
@@ -160,9 +161,9 @@ export default async function DiaryDayPage({
             }}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" className={primary}>
+            <SubmitButton className={primary}>
               저장
-            </button>
+            </SubmitButton>
             {written ? (
               <Link href={`/admin/diary/${day}`} className={button}>
                 그만 고치기

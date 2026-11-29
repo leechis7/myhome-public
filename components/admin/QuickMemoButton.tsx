@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { quickMemoAction, type QuickMemoState } from "@/app/admin/memos/actions";
 import { quickTodoAction } from "@/app/admin/todos/actions";
+import SubmitButton from "@/components/SubmitButton";
 
 type Tab = "memo" | "todo";
 
@@ -18,6 +19,7 @@ const TABS: Record<Tab, string> = { memo: "📝 메모", todo: "✅ 할 일" };
  * 열면 늘 메모 탭부터다. Ctrl(⌘)+Enter 로 저장, Esc 나 창 밖을 누르면 닫는다.
  * 닫아도 창을 지우지 않고 숨긴다 - 적던 글이 그대로 남는다.
  * AI 는 팝업에 두지 않고 「🤖 AI」 가 AI 화면(/admin/ai)으로 바로 보낸다(MYH-275).
+ * 「🎙 회의」 는 회의 녹음 화면으로 보낸다(MYH-288).
  * AI 화면 자체에서는 이 단추를 숨긴다 - 대화 입력줄의 「보내기」 와 겹친다(MYH-275).
  */
 export default function QuickMemoButton() {
@@ -105,12 +107,20 @@ export default function QuickMemoButton() {
             ))}
             {/* AI 는 팝업 대신 AI 화면으로(MYH-275). 옮기면서 창도 닫는다 -
                 상주하는 단추라 안 닫으면 다른 화면까지 열린 채 따라온다(MYH-277) */}
+            {/* 회의 녹음으로 바로(MYH-288) - AI › 회의 까지 찾아 들어가지 않게 */}
             <Link
-              href="/admin/ai"
+              href="/admin/ai/meetings"
               onClick={() => setOpen(false)}
               className="ml-auto rounded-md px-2.5 py-1 text-muted transition-colors hover:text-foreground"
             >
-              🤖 AI →
+              🎙 회의
+            </Link>
+            <Link
+              href="/admin/ai"
+              onClick={() => setOpen(false)}
+              className="rounded-md px-2.5 py-1 text-muted transition-colors hover:text-foreground"
+            >
+              🤖 AI
             </Link>
           </div>
           {tab === "memo" ? (
@@ -183,13 +193,12 @@ export default function QuickMemoButton() {
             >
               {tab === "todo" ? "할 일 보기 →" : "메모 보기 →"}
             </Link>
-            <button
-              type="submit"
+            <SubmitButton
               disabled={pending}
               className="rounded-lg bg-foreground px-3 py-1.5 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {pending ? "저장 중…" : tab === "todo" ? "더하기" : "메모하기"}
-            </button>
+            </SubmitButton>
           </div>
         </form>
       ) : null}

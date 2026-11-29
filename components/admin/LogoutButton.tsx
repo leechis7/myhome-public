@@ -1,6 +1,7 @@
 "use client";
 
 import { logout } from "@/app/admin/actions";
+import SubmitButton from "@/components/SubmitButton";
 
 export default function LogoutButton({
   className = "rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-foreground/5",
@@ -10,9 +11,9 @@ export default function LogoutButton({
 }) {
   return (
     <form action={logout}>
-      <button type="submit" className={className}>
+      <SubmitButton className={className}>
         로그아웃
-      </button>
+      </SubmitButton>
     </form>
   );
 }

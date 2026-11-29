@@ -8,7 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import { listMeetings } from "@/lib/my-space/meetings";
 import { isAdmin } from "@/lib/security/auth";
 import { hasSecretKey } from "@/lib/security/secret-crypto";
-import { meetingAiOn, siteConfig } from "@/lib/site/settings";
+import { meetingAiOn, meetingRelistenOn, siteConfig } from "@/lib/site/settings";
 
 export const metadata: Metadata = {
   title: "회의",
@@ -33,7 +33,12 @@ export default async function MeetingsPage() {
   if (!(await isAdmin())) redirect("/admin");
   if (!hasSecretKey()) notFound();
 
-  const [list, on, config] = await Promise.all([listMeetings(), meetingAiOn(), siteConfig()]);
+  const [list, on, config, keepAudio] = await Promise.all([
+    listMeetings(),
+    meetingAiOn(),
+    siteConfig(),
+    meetingRelistenOn(),
+  ]);
   const ready = !on
     ? "환경설정 › AI 사용 › 회의 받아쓰기 를 켜면 녹음할 수 있습니다."
     : !config.geminiApiKey
@@ -52,7 +57,7 @@ export default async function MeetingsPage() {
         회의를 녹음하며 받아씁니다. 지난 회의는 아래에 글로 남습니다.
       </p>
 
-      <MeetingRecorder ready={ready} />
+      <MeetingRecorder ready={ready} keepAudio={keepAudio} />
       {/* 녹음 파일 올리기(MYH-271) */}
       <RecordingUpload disabled={ready !== null} />
 

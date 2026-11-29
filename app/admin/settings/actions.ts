@@ -214,9 +214,16 @@ export async function saveMeetingAiAction(formData: FormData) {
   const sources = await configSources();
   // 호출어(MYH-267). .env 에 있으면 화면 값은 보지 않는다
   const wake = String(formData.get("wake") ?? "").trim().slice(0, 200);
+  // 용어집(MYH-287)
+  const glossary = String(formData.get("glossary") ?? "").trim().slice(0, 2000);
   await saveConfig({
     ...(sources.meetingAi === "env" ? {} : { meetingAi: formData.get("on") === "1" ? "on" : null }),
     ...(sources.meetingWakeWords === "env" || !formData.has("wake") ? {} : { meetingWakeWords: wake || null }),
+    ...(sources.meetingGlossary === "env" || !formData.has("glossary") ? {} : { meetingGlossary: glossary || null }),
+    // 끝나면 전체 녹음으로 다시 받아쓰기(MYH-287). 체크박스라 꺼져 있으면 안 실려 온다
+    ...(sources.meetingRelisten === "env" ? {} : { meetingRelisten: formData.get("relisten") === "1" ? "on" : null }),
+    // 끝나면 오픈클로가 대본 다듬기(MYH-287)
+    ...(sources.meetingPolish === "env" ? {} : { meetingPolish: formData.get("polish") === "1" ? "on" : null }),
   });
   redirect("/admin/settings?out=saved&at=meeting-ai#meeting-ai");
 }

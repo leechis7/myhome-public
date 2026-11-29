@@ -532,6 +532,10 @@ export const projects = pgTable(
     name: text("name").notNull(),
     /** 목록에 보여줄 한두 문장 */
     summary: text("summary"),
+    /** 맡은 역할(PM, 개발자 등). 수행 업무에서 쓴다 - 전에는 summary 에 섞어 적었다 */
+    role: text("role"),
+    /** 맡은 일(요구 분석, 화면 설계 등). role 과 같은 까닭으로 따로 둔다 */
+    duties: text("duties"),
     /** 사이트 주소. 없으면 링크를 걸지 않는다 */
     url: text("url"),
     repoUrl: text("repo_url"),
@@ -969,6 +973,10 @@ export const meetings = pgTable(
     summary: text("summary"),
     /** 암호문. 오픈클로에 맡긴 결과(MYH-268) */
     handoff: text("handoff"),
+    /** 암호문. 대본으로 AI 가 쓴 회의록(MYH-287) - 일시 · 참석자 · 안건 · 논의 · 결정 · 할 일 */
+    minutes: text("minutes"),
+    /** 끝난 뒤 전체 녹음으로 다시 받아쓰는 중(MYH-287). 그동안 화면은 기다리라고 보인다 */
+    relistening: boolean("relistening").notNull().default(false),
     /** live: 화면에서 녹음 · file: 올린 녹음 파일(MYH-271) */
     source: text("source").notNull().default("live"),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
@@ -992,6 +1000,25 @@ export const meetingChunks = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("meeting_chunks_seq_key").on(t.meetingId, t.seq)],
+);
+
+/**
+ * 대본의 단계별 사본(MYH-287). live: 회의 중 30초씩 받아쓴 것 · relisten: 전체 녹음으로
+ * 다시 받아쓴 것 · polish: 오픈클로가 다듬은 것. 비교하려고 남긴다. 줄들은 JSON 을 암호화
+ */
+export const meetingTranscripts = pgTable(
+  "meeting_transcripts",
+  {
+    id: serial("id").primaryKey(),
+    meetingId: integer("meeting_id")
+      .notNull()
+      .references(() => meetings.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    /** 암호문. [{ text, at }] */
+    lines: text("lines").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("meeting_transcripts_kind_key").on(t.meetingId, t.kind)],
 );
 
 export type Profile = typeof profile.$inferSelect;

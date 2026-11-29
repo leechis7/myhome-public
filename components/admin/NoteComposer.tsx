@@ -5,6 +5,7 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import { addNote } from "@/app/admin/notes/actions";
 import AiFillButton from "@/components/admin/AiFillButton";
 import ProofreadPanel from "@/components/admin/ProofreadPanel";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -71,21 +72,20 @@ export default function NoteComposer({ aiReady = false }: { aiReady?: boolean })
         {/* 단추는 폼 안에 둔다. 밖으로 빼야 하는 것은 폼을 품은 올리기
             상자뿐이다 — 폼 안에 폼을 넣으면 브라우저가 안쪽을 버린다. */}
         <div className="flex gap-2">
-          <button type="submit" className={primary}>
+          <SubmitButton className={primary}>
             올리기
-          </button>
-          <button
-            type="submit"
+          </SubmitButton>
+          <SubmitButton
             name="audience"
             value="private"
             className={button}
             title="나만 볼 수 있게 냅니다. 방문자에게는 없는 글입니다"
           >
             나만 보기
-          </button>
-          <button type="submit" name="draft" value="1" className={button}>
+          </SubmitButton>
+          <SubmitButton name="draft" value="1" className={button}>
             임시저장
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </div>

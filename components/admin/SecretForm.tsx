@@ -17,6 +17,7 @@ import {
   saveSecret,
   uploadSecretImage,
 } from "@/app/admin/secrets/actions";
+import SubmitButton, { FormBusy } from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -130,6 +131,8 @@ export default function SecretForm({
             onCreated: setId,
           }}
         />
+        {/* 폼 밖의 저장 버튼에 처리 중임을 알린다 */}
+        <FormBusy id={formId} />
       </form>
 
       {secret ? (
@@ -142,9 +145,9 @@ export default function SecretForm({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" form={formId} className={primary}>
+        <SubmitButton form={formId} className={primary}>
           저장
-        </button>
+        </SubmitButton>
         <Link href="/admin/secrets" className={button}>
           목록
         </Link>

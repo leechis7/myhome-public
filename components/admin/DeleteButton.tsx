@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import SubmitButton from "@/components/SubmitButton";
 
 /**
  * 지우기 전에 한 번 묻는 단추.
@@ -46,13 +47,12 @@ export default function DeleteButton({
       </summary>
       <span className="inline-flex flex-wrap items-center gap-2">
         <span className="text-sm text-foreground/80">{confirmMessage}</span>
-        <button
-          type="submit"
+        <SubmitButton
           {...rest}
           className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
         >
           예, 지웁니다
-        </button>
+        </SubmitButton>
       </span>
     </details>
   );

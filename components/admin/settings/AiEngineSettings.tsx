@@ -1,6 +1,7 @@
 import { saveAiEnginesAction } from "@/app/admin/settings/actions";
 import { AI_ENGINES, readEngines } from "@/lib/ai/engines";
 import { envSetting, siteConfig } from "@/lib/site/settings";
+import SubmitButton from "@/components/SubmitButton";
 
 const small =
   "rounded-md border border-border px-2 py-0.5 text-xs transition-colors hover:bg-foreground/5 disabled:opacity-30 disabled:hover:bg-transparent";
@@ -60,8 +61,7 @@ export default async function AiEngineSettings({ notice }: { notice?: string }) 
                     </span>
                   ) : null}
                 </label>
-                <button
-                  type="submit"
+                <SubmitButton
                   name="move"
                   value={`${engine}:up`}
                   disabled={i === 0}
@@ -69,9 +69,8 @@ export default async function AiEngineSettings({ notice }: { notice?: string }) 
                   className={small}
                 >
                   ↑
-                </button>
-                <button
-                  type="submit"
+                </SubmitButton>
+                <SubmitButton
                   name="move"
                   value={`${engine}:down`}
                   disabled={i === list.length - 1}
@@ -79,17 +78,16 @@ export default async function AiEngineSettings({ notice }: { notice?: string }) 
                   className={small}
                 >
                   ↓
-                </button>
+                </SubmitButton>
               </li>
             );
           })}
         </ol>
-        <button
-          type="submit"
+        <SubmitButton
           className="mt-3 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
         >
           엔진 차례 저장
-        </button>
+        </SubmitButton>
       </form>
       )}
     </div>

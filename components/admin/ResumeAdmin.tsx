@@ -20,6 +20,7 @@ import {
   saveTraining,
   saveVisibility,
 } from "@/app/admin/profile/resume-actions";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -86,9 +87,9 @@ function Row({
       >
         {id ? <input type="hidden" name="id" value={id} /> : null}
         {fields}
-        <button type="submit" className={id ? button : primary}>
+        <SubmitButton className={id ? button : primary}>
           {id ? "저장" : "추가"}
-        </button>
+        </SubmitButton>
       </form>
       {id && remove ? (
         <form action={remove} className="mt-2">
@@ -122,9 +123,9 @@ export function ResumeVisibility({ chosen }: { chosen: readonly string[] }) {
           {RESUME_SECTION_LABELS[s]}
         </label>
       ))}
-      <button type="submit" className={button}>
+      <SubmitButton className={button}>
         저장
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -187,9 +188,9 @@ export default async function ResumeAdmin({ errorCode }: { errorCode?: string })
               : "전산 경력: 프로필에 경력을 적으면 셉니다"}
           </p>
           <div className="sm:text-right">
-            <button type="submit" className={primary}>
+            <SubmitButton className={primary}>
               저장
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </Section>

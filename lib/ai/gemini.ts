@@ -11,6 +11,14 @@ export const MODELS = process.env.GEMINI_MODEL
   ? [process.env.GEMINI_MODEL]
   : ["gemini-flash-lite-latest", "gemini-flash-latest"];
 
+/**
+ * 받아쓰기는 정확한 쪽을 먼저 쓴다(MYH-287). flash-lite 는 빠르지만 회의 말을 많이
+ * 틀렸다. 한도를 넘으면 flash-lite 로 넘어간다
+ */
+export const LISTEN_MODELS = process.env.GEMINI_MODEL
+  ? [process.env.GEMINI_MODEL]
+  : ["gemini-flash-latest", "gemini-flash-lite-latest"];
+
 /** 받지 못한 까닭 */
 export type GeminiMiss = "quota" | "slow" | "error";
 
@@ -56,12 +64,15 @@ export async function chatGemini(
     temperature = 0.3,
     schema,
     system,
+    models = MODELS,
   }: {
     timeoutMs: number;
     temperature?: number;
     schema?: Record<string, unknown>;
     /** 시스템 글(AI 비서, MYH-260). systemInstruction 으로 */
     system?: string;
+    /** 차례로 써 볼 모델. 비우면 MODELS */
+    models?: readonly string[];
   },
 ) {
   const config: Record<string, unknown> = { temperature, maxOutputTokens: 4096 };
@@ -77,12 +88,23 @@ export async function chatGemini(
     ],
   }));
   let res: Response | null = null;
-  for (const model of MODELS) {
-    res = await call(model, contents, key, { ...config, thinkingConfig: { thinkingBudget: 0 } }, timeoutMs, system);
-    if (res.status === 400) res = await call(model, contents, key, config, timeoutMs, system);
+  let timedOut = false;
+  for (const model of models) {
+    // 붐비는 모델은 503 대신 답 없이 붙잡고 있기도 한다(MYH-287). timeoutMs 는 모델마다 -
+    // 넘기면 다음 모델로 간다
+    try {
+      res = await call(model, contents, key, { ...config, thinkingConfig: { thinkingBudget: 0 } }, timeoutMs, system);
+      if (res.status === 400) res = await call(model, contents, key, config, timeoutMs, system);
+    } catch (error) {
+      if (missOf(error) !== "slow") throw error;
+      timedOut = true;
+      res = null;
+      continue;
+    }
     if (res.status === 429 || res.status === 404 || res.status >= 500) continue;
     break;
   }
+  if (!res && timedOut) throw new GeminiError("slow");
   if (!res?.ok) throw new GeminiError(res?.status === 429 ? "quota" : "error");
   const body = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];

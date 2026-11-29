@@ -15,6 +15,7 @@ import { todayInSeoul } from "@/lib/profile/resume-sections";
 import { hasSecretKey } from "@/lib/security/secret-crypto";
 import { listTodos } from "@/lib/my-space/todos";
 import { rangeLabel, rangeState, seoulTime } from "@/lib/my-space/todo-dates";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "할 일",
@@ -139,9 +140,9 @@ export default async function TodosPage() {
           className={`${field} min-w-0 flex-1`}
         />
         <RangeInputs />
-        <button type="submit" className={primary}>
+        <SubmitButton className={primary}>
           더하기
-        </button>
+        </SubmitButton>
       </form>
 
       {open.length === 0 ? (
@@ -193,9 +194,9 @@ export default async function TodosPage() {
                         endTime={todo.endTime}
                         edit
                       />
-                      <button type="submit" className={primary}>
+                      <SubmitButton className={primary}>
                         저장
-                      </button>
+                      </SubmitButton>
                     </form>
                   </details>
                 ) : null}
@@ -224,13 +225,12 @@ export default async function TodosPage() {
                 <form action={toggleTodoAction}>
                   <input type="hidden" name="id" value={todo.id} />
                   <input type="hidden" name="done" value="0" />
-                  <button
-                    type="submit"
+                  <SubmitButton
                     aria-label={`${todo.title ?? "할 일"} 되살리기`}
                     className="grid size-5 place-items-center rounded border border-foreground/40 bg-foreground/80 text-xs text-background"
                   >
                     ✓
-                  </button>
+                  </SubmitButton>
                 </form>
                 <span className="flex-1 text-sm text-muted line-through">
                   {todo.title ?? "열 수 없음"}

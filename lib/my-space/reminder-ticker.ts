@@ -16,6 +16,7 @@ import {
 import { inboxDisabled } from "@/lib/telegram/bot";
 import { notifyTelegram } from "@/lib/telegram/notify";
 import { remindersOn } from "@/lib/site/settings";
+import { runMeetingAlerts } from "@/lib/my-space/meeting-alerts";
 
 /**
  * 미리 알림을 5분마다 보낸다(MYH-258). 앱이 뜰 때 instrumentation.ts 가 건다.
@@ -164,6 +165,11 @@ export function startReminderTicker() {
     try {
       const sent = await runReminders(now);
       if (sent) console.info(`[reminders] ${sent}개 보냄`);
+      // 녹음 중인 회의 1시간 알림(MYH-288). 같은 봇을 쓰는 개발기는 보내지 않는다
+      if (!inboxDisabled()) {
+        const meetingsSent = await runMeetingAlerts(now);
+        if (meetingsSent) console.info(`[reminders] 회의 알림 ${meetingsSent}개 보냄`);
+      }
       if (now.getTime() - last > DAY) {
         last = now.getTime();
         await prune(now);

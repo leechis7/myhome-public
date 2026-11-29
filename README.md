@@ -289,6 +289,9 @@ cd ~ && sudo rm -rf ~/myhome       # .env · compose.yaml (설치 폴더에 둔 
 | AI 사용 | `AI_ASSISTANT` | `on` 이면 AI 대화창이 남은 할 일 · 7일 일정을 AI 엔진에 전송해 참고하여 답하고, 할 일 · 메모를 추가할 버튼을 제안한다(누를 때만 추가한다). 기본값 꺼짐 |
 | AI 사용 | `MEETING_AI` | `on` 이면 내 공간 › 회의 에서 녹음하며 30초 단위로 Gemini 로 받아쓴다. 참석자 음성이 Google 로 전송된다. 텍스트만 암호화해 저장한다. 기본값 꺼짐 |
 | AI 사용 | `MEETING_WAKE_WORDS` | 회의 중 비서를 호출하는 말(쉼표로 여러 개, 예: `푸딩`). 호출하면 즉시 할 일 · 메모 카드를 표시한다. 비우면 `비서` |
+| AI 사용 | `MEETING_GLOSSARY` | 회의 받아쓰기 용어집(참석자 이름 · 회사 · 프로젝트 · 전문 용어). 받아쓸 때 비슷하게 들리면 이 표기로 적는다. 비우면 사용하지 않음 |
+| AI 사용 | `MEETING_RELISTEN` | `on` 이면 회의가 끝난 뒤 전체 녹음으로 다시 받아써 대본 · 요약 · 회의록을 만든다. 녹음 파일은 암호화해 서버에 남기며, 회의 화면의 「녹음 파일 지우기」 로 삭제한다. 비우면 사용하지 않음 |
+| AI 사용 | `MEETING_POLISH` | `on` 이면 회의가 끝난 뒤 오픈클로가 대본의 잘못 알아들은 말을 바로잡고 나서 요약 · 회의록을 만든다. 오픈클로 연결이 필요하다. 비우면 사용하지 않음 |
 | AI 프롬프트 | `PROOF_AI_PROMPT` | 맞춤법 · 문장 교정 프롬프트. `{종류}` · `{글}` 자리가 채워진다. 응답은 `{"edits":[{from,to,why}]}` 형식. 줄바꿈은 `\n`. 비우면 기본값 |
 | AI 프롬프트 | `SPAM_AI_PROMPT` | 새 방명록 · 댓글 스팸 판정 프롬프트. `{자리}` · `{이름}` · `{글}` 자리가 채워진다. 줄바꿈은 `\n`. 비우면 기본값 |
 | AI 프롬프트 | `BOOK_REVIEW_PROMPT` · `BOOK_CATEGORY_PROMPT` | 독서 노트 기반 한 줄 평(`{제목}` · `{지은이}` · `{별점}` · `{노트}`), 소개 기반 분류 제안(`{제목}` · `{지은이}` · `{분류}` · `{소개}`) 프롬프트. 줄바꿈은 `\n`. 비우면 기본값 |
@@ -343,7 +346,7 @@ AI 는 필수가 아니다. 없으면 책 소개는 앞부분을 잘라 저장�
 
 **반대 방향 - AI 가 홈페이지를 조작.** 환경설정 › **홈페이지 API** 에서 토큰을 발급하면
 `/api/v1/todos` · `memos` · `events` · `drafts` 로 할 일 · 메모를 추가하고 조회할 수 있다(글은
-초안만). `/api/v1/meetings` · `/api/v1/meetings/{id}` 로 회의 요약 · 대본을 조회할 수 있다(조회 전용). OpenClaw 에는 [`integrations/openclaw/myhome`](integrations/openclaw/myhome) 스킬을
+초안만). `/api/v1/meetings` · `/api/v1/meetings/{id}` 로 회의 요약 · 회의록 · 대본을 조회할 수 있다(조회 전용). OpenClaw 에는 [`integrations/openclaw/myhome`](integrations/openclaw/myhome) 스킬을
 `~/.openclaw/workspace/skills/myhome` 에 설치하고, 토큰을 `~/.config/myhome/api-token`(권한 600)에
 저장한다. 그러면 「이번 주 할 일 정리해서 홈페이지에 넣어줘」 같은 요청이 가능해진다.
 

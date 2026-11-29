@@ -107,3 +107,24 @@ describe("호출어 (MYH-267)", () => {
   });
 });
 
+
+describe("회의록 · 받아쓰기 지시 (MYH-287)", () => {
+  it("회의록 지시에 일시 · 양식 · 대본이 들어간다", async () => {
+    const { minutesPrompt } = await import("@/lib/ai/meeting-summary");
+    const p = minutesPrompt("홍길동: 견적은 금요일까지", { when: "2026-11-28 14:00 ~ 15:10", title: "견적 회의" });
+    expect(p).toContain("2026-11-28 14:00 ~ 15:10");
+    expect(p).toContain("## 결정 사항");
+    expect(p).toContain("| 담당 | 할 일 | 기한 |");
+    expect(p).toContain("홍길동: 견적은 금요일까지");
+  });
+
+  it("받아쓰기 지시는 용어집 · 앞 조각이 있을 때만 붙인다", async () => {
+    const { listenPrompt } = await import("@/lib/ai/transcribe");
+    expect(listenPrompt()).not.toContain("용어");
+    const p = listenPrompt({ before: "가".repeat(1000) + "끝말", glossary: "OSS-PI, 홍길동" });
+    expect(p).toContain("OSS-PI, 홍길동");
+    expect(p).toContain("끝말");
+    // 앞 조각은 끝만 넘긴다
+    expect(p.length).toBeLessThan(1000);
+  });
+});

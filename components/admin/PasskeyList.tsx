@@ -6,6 +6,7 @@ import DeleteButton from "@/components/admin/DeleteButton";
 import { formatDateTime } from "@/lib/format";
 import { MAX_PASSKEY_LABEL } from "@/lib/security/passkey-limits";
 import type { StoredPasskey } from "@/lib/security/passkeys";
+import SubmitButton from "@/components/SubmitButton";
 
 /**
  * 등록한 기기 목록. 이름을 고치고 지운다.
@@ -36,12 +37,11 @@ export default function PasskeyList({ rows }: { rows: StoredPasskey[] }) {
                 maxLength={MAX_PASSKEY_LABEL}
                 className="min-w-0 flex-1 rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40"
               />
-              <button
-                type="submit"
+              <SubmitButton
                 className="rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-foreground/5"
               >
                 이름 바꾸기
-              </button>
+              </SubmitButton>
             </form>
 
             <form action={deletePasskeyAction}>

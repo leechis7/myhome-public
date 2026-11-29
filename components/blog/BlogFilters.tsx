@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubmitButton from "@/components/SubmitButton";
 
 type Tag = { tag: string; count: number };
 
@@ -26,12 +27,11 @@ export default function BlogFilters({
           aria-label="글 검색"
           className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40"
         />
-        <button
-          type="submit"
+        <SubmitButton
           className="shrink-0 rounded-lg border border-border px-4 py-2 text-sm transition-colors hover:bg-foreground/5"
         >
           검색
-        </button>
+        </SubmitButton>
       </form>
 
       {tags.length > 0 ? (

@@ -81,6 +81,15 @@ export const SETTINGS = {
   meetingAi: { env: "MEETING_AI", kind: "onoff" },
   /** 회의 중 비서를 부르는 말(MYH-267). 쉼표로 여러 개. 비우면 「비서」 */
   meetingWakeWords: { env: "MEETING_WAKE_WORDS", kind: "text" },
+  /** 받아쓰기에 넘기는 이름 · 용어(MYH-287). 비슷하게 들리면 이 표기로 적는다 */
+  meetingGlossary: { env: "MEETING_GLOSSARY", kind: "text" },
+  /**
+   * 회의가 끝나면 전체 녹음으로 다시 받아쓴다(MYH-287). 더 정확하지만 녹음 파일을
+   * (암호화해) 서버에 남긴다 - 회의 화면에서 지운다. 처음 끔
+   */
+  meetingRelisten: { env: "MEETING_RELISTEN", kind: "onoff" },
+  /** 회의가 끝나면 오픈클로가 대본을 다듬는다(MYH-287). 처음 끔 */
+  meetingPolish: { env: "MEETING_POLISH", kind: "onoff" },
   /** 할 일 · 일정을 텔레그램으로 미리 알린다(MYH-258). 처음 끔 */
   telegramReminders: { env: "TELEGRAM_REMINDERS", kind: "onoff" },
   /** 일기 초안 프롬프트(MYH-250). .env 는 줄바꿈을 \n 으로 */
@@ -305,6 +314,11 @@ export async function siteAi({ chat = false }: { chat?: boolean } = {}): Promise
   return aiAccess(list);
 }
 
+/** 회의가 끝나면 오픈클로가 대본을 다듬나(MYH-287) */
+export async function meetingPolishOn() {
+  return isOn((await siteConfig()).meetingPolish);
+}
+
 /** 할 일 · 일정 미리 알림을 켰는가(MYH-258) */
 export async function remindersOn() {
   return isOn((await siteConfig()).telegramReminders);
@@ -318,4 +332,9 @@ export async function assistantOn() {
 /** 회의 받아쓰기를 켰는가(MYH-265) */
 export async function meetingAiOn() {
   return isOn((await siteConfig()).meetingAi);
+}
+
+/** 회의가 끝나면 전체 녹음으로 다시 받아쓰나(MYH-287) */
+export async function meetingRelistenOn() {
+  return isOn((await siteConfig()).meetingRelisten);
 }

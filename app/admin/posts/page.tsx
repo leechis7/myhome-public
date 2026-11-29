@@ -8,6 +8,7 @@ import { getDb, posts } from "@/lib/db";
 import { countCommentsByPost } from "@/lib/posts/comments";
 import { isScheduled, postState, stateLabel, type PostState } from "@/lib/posts/state";
 import { formatDate } from "@/lib/posts";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "블로그 관리",
@@ -102,9 +103,9 @@ export default async function AdminPostsPage({ searchParams }: PageProps<"/admin
               aria-label="글 검색어"
               className={`${field} min-w-0 flex-1`}
             />
-            <button type="submit" className={chipOff}>
+            <SubmitButton className={chipOff}>
               검색
-            </button>
+            </SubmitButton>
             {state || q ? (
               <Link href="/admin/posts" className={chipOff}>
                 전체 보기

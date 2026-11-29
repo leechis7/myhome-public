@@ -42,14 +42,25 @@ export default function NavigationSpinner() {
       if (to.pathname === location.pathname && to.search === location.search) return;
       setPending((n) => n + 1);
     };
+    // 주소로 보내는 폼(검색 등)도 페이지를 옮긴다. 액션 함수 폼은 SubmitButton 이 맡는다.
+    // 나중에 받는다(bubble) - 화면이 스스로 막은(preventDefault) 것을 가려낸다
+    const submit = (e: SubmitEvent) => {
+      const form = e.target;
+      if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return;
+      if (form.method !== "get" || (form.target && form.target !== "_self")) return;
+      if (new URL(form.action, location.href).origin !== location.origin) return;
+      setPending((n) => n + 1);
+    };
     // 뒤로 가기로 캐시(bfcache)에서 되살아난 화면에 표시가 남지 않게
     const restore = (e: PageTransitionEvent) => {
       if (e.persisted) setPending(0);
     };
     window.addEventListener("click", click, true);
+    window.addEventListener("submit", submit);
     window.addEventListener("pageshow", restore);
     return () => {
       window.removeEventListener("click", click, true);
+      window.removeEventListener("submit", submit);
       window.removeEventListener("pageshow", restore);
     };
   }, []);

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createApiTokenAction, deleteApiTokenAction } from "@/app/admin/settings/actions";
+import SubmitButton from "@/components/SubmitButton";
 
 const button =
   "rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:bg-foreground/5";
@@ -29,15 +30,15 @@ export default function ApiTokenForm({ exists }: { exists: boolean }) {
       ) : null}
       <div className="flex flex-wrap gap-2">
         <form action={create}>
-          <button type="submit" disabled={pending} className={primary}>
+          <SubmitButton disabled={pending} className={primary}>
             {exists || state.token ? "토큰 새로 만들기" : "토큰 만들기"}
-          </button>
+          </SubmitButton>
         </form>
         {exists && !state.token ? (
           <form action={deleteApiTokenAction}>
-            <button type="submit" className={`${button} text-red-600 dark:text-red-400`}>
+            <SubmitButton className={`${button} text-red-600 dark:text-red-400`}>
               토큰 지우기
-            </button>
+            </SubmitButton>
           </form>
         ) : null}
       </div>

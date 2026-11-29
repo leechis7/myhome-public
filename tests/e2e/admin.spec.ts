@@ -309,6 +309,8 @@ test.describe("관리 화면", () => {
     const form = page.locator("#work form").last();
     await form.getByLabel("이름").fill(PROJECT);
     await form.getByLabel("한 줄 요약").fill("자동 시험용");
+    await form.getByLabel("역할").fill("시험 담당");
+    await form.getByLabel("담당 업무").fill("시나리오 작성");
     await form.getByLabel("사용 기술").fill("Playwright, TypeScript");
     await form.getByLabel("시작일").fill("2026-01-01");
     await form.getByRole("button", { name: "추가" }).click();
@@ -323,6 +325,8 @@ test.describe("관리 화면", () => {
     await expect(card.getByRole("heading", { name: PROJECT })).toBeVisible();
     await expect(card.getByText("2026.01 — 진행 중")).toBeVisible();
     await expect(card.getByText("Playwright")).toBeVisible();
+    await expect(card.getByText("시험 담당")).toBeVisible();
+    await expect(card.getByText("시나리오 작성")).toBeVisible();
 
     // 줄을 펼쳐 지운다
     await page.goto("/admin/profile");

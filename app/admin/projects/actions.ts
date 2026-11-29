@@ -15,6 +15,9 @@ function parseForm(formData: FormData) {
   return {
     name: String(formData.get("name") ?? "").trim(),
     summary: emptyToNull(formData.get("summary")),
+    // 프로젝트 폼에는 이 칸이 없다 - 비어 실려 와 null 이 된다
+    role: emptyToNull(formData.get("role")),
+    duties: emptyToNull(formData.get("duties")),
     url: emptyToNull(formData.get("url")),
     repoUrl: emptyToNull(formData.get("repoUrl")),
     // 체크박스는 꺼져 있으면 아예 안 실려 온다. 없으면 비공개다.

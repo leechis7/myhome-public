@@ -17,6 +17,7 @@ import { listProjects } from "@/lib/profile/projects";
 import { getDb, profile, careers } from "@/lib/db";
 import { listSkills } from "@/lib/profile/skills";
 import { listCodes, SKILL_CATEGORY } from "@/lib/codes";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "프로필",
@@ -108,9 +109,9 @@ export default async function ProfilePage({ searchParams }: PageProps<"/admin/pr
                     {ABOUT_SECTION_LABELS[s]}
                   </label>
                 ))}
-                <button type="submit" className="rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-foreground/5">
+                <SubmitButton className="rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-foreground/5">
                   저장
-                </button>
+                </SubmitButton>
               </form>
             ) : (
               <p className="text-sm text-muted">프로필을 먼저 저장하세요.</p>

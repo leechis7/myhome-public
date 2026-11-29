@@ -108,8 +108,13 @@ test.describe("메모", () => {
     await page.getByRole("button", { name: "빠른 메모" }).click();
     await expect(page.getByRole("tab", { name: "📝 메모" })).toHaveAttribute("aria-selected", "true");
 
-    // AI 는 팝업이 아니라 「🤖 AI」 로 AI 화면으로 보낸다(MYH-275)
+    // 회의 녹음 화면으로 바로 간다(MYH-288)
     const quickForm = page.getByRole("form", { name: "빠른 메모" });
+    await expect(quickForm.getByRole("link", { name: "🎙 회의" })).toHaveAttribute(
+      "href",
+      "/admin/ai/meetings",
+    );
+    // AI 는 팝업이 아니라 「🤖 AI」 로 AI 화면으로 보낸다(MYH-275)
     await quickForm.getByRole("link", { name: /AI/ }).click();
     await expect(page).toHaveURL(/\/admin\/ai$/);
     // 그렇게 화면을 옮기면 열려 있던 창은 닫혀야 한다 - 열린 채 다른 화면까지

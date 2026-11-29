@@ -3,6 +3,7 @@ import {
   disconnectTelegramAction,
 } from "@/app/admin/memos/actions";
 import { currentWebhook, inboxDisabled, inboxReady, webhookUrl } from "@/lib/telegram/bot";
+import SubmitButton from "@/components/SubmitButton";
 
 const button =
   "rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:bg-foreground/5";
@@ -70,9 +71,9 @@ export default async function TelegramSettings({ notice }: { notice?: string }) 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {connected ? (
               <form action={disconnectTelegramAction}>
-                <button type="submit" className={button}>
+                <SubmitButton className={button}>
                   연결 풀기
-                </button>
+                </SubmitButton>
               </form>
             ) : (
               <form action={connectTelegramAction} className="flex flex-wrap items-center gap-3">
@@ -82,9 +83,9 @@ export default async function TelegramSettings({ notice }: { notice?: string }) 
                     다른 곳에서 옮겨 오기
                   </label>
                 ) : null}
-                <button type="submit" className={primary}>
+                <SubmitButton className={primary}>
                   텔레그램 연결
-                </button>
+                </SubmitButton>
               </form>
             )}
             <span className="text-xs text-faint">받는 주소: {here}</span>

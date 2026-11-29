@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { ActionState } from "@/app/admin/actions";
 import { saveProfile } from "@/app/admin/profile/actions";
 import type { Profile } from "@/lib/db";
+import SubmitButton from "@/components/SubmitButton";
 
 const field =
   "mt-2 w-full rounded-lg border border-border bg-transparent px-3 py-2.5 text-sm outline-none focus:border-foreground/40";
@@ -59,13 +60,12 @@ export default function ProfileForm({ me }: { me: Profile | undefined }) {
       </div>
 
       <div className="flex items-center gap-4">
-        <button
-          type="submit"
+        <SubmitButton
           disabled={pending}
           className="rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {pending ? "저장 중…" : "저장"}
-        </button>
+        </SubmitButton>
         {state.ok ? (
           <span className="text-sm text-foreground/60">{state.ok}</span>
         ) : null}

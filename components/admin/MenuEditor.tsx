@@ -15,6 +15,7 @@ import {
   MENU_PAGES,
   siblingsOf,
 } from "@/lib/site/menu-edit";
+import SubmitButton from "@/components/SubmitButton";
 
 /**
  * 메뉴를 고치는 화면의 두 쪽(MYH-124).
@@ -300,8 +301,7 @@ export function MenuPanel({
         <form action={moveMenu} className="flex items-center gap-1">
           <input type="hidden" name="id" value={row.id} />
           <span className="mr-1 text-xs text-muted">형제 사이 순서</span>
-          <button
-            type="submit"
+          <SubmitButton
             name="direction"
             value="up"
             disabled={first}
@@ -309,9 +309,8 @@ export function MenuPanel({
             className={small}
           >
             ↑
-          </button>
-          <button
-            type="submit"
+          </SubmitButton>
+          <SubmitButton
             name="direction"
             value="down"
             disabled={last}
@@ -319,7 +318,7 @@ export function MenuPanel({
             className={small}
           >
             ↓
-          </button>
+          </SubmitButton>
         </form>
       </div>
 
