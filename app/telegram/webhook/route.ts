@@ -5,8 +5,8 @@ import { rangeLabel, seoulTime, type TodoRange } from "@/lib/my-space/todo-dates
 import { todayInSeoul } from "@/lib/profile/resume-sections";
 import { hasSecretKey } from "@/lib/security/secret-crypto";
 import { downloadFile, inboxDisabled, reply } from "@/lib/telegram/bot";
-import { transcribeAudio } from "@/lib/ai/transcribe";
-import { siteAi, siteConfig, todoAiPrompt } from "@/lib/site/settings";
+import { listenClip } from "@/lib/ai/listen";
+import { siteAi, siteConfig, siteListen, todoAiPrompt } from "@/lib/site/settings";
 import { classify } from "@/lib/telegram/classify";
 import { handleReminderPress } from "@/lib/my-space/reminder-press";
 import { matchesSecret, readText, readUpdate } from "@/lib/telegram/inbox";
@@ -51,9 +51,9 @@ export async function POST(request: Request) {
   // 음성 메시지(MYH-269): 받아써서 글처럼. 소리는 남기지 않는다
   let heard = "";
   if (message.kind === "voice") {
-    const key = (await siteConfig()).geminiApiKey;
-    if (!key) {
-      await reply(message.chatId, "음성은 Gemini 가 받아씁니다. 환경설정 › AI 사용 에 Gemini 키를 넣어 주세요.");
+    const listen = await siteListen();
+    if (!listen) {
+      await reply(message.chatId, "음성을 받아쓸 엔진이 없습니다. 환경설정 › AI 사용 에 Gemini 나 OpenAI 키를 넣어 주세요.");
       return Response.json({ ok: true });
     }
     if (message.seconds > MAX_VOICE_SECONDS) {
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     }
     const file = await downloadFile(message.fileId);
     heard = file
-      ? await transcribeAudio({ type: message.type, data: file.toString("base64") }, key).catch(() => "")
+      ? await listenClip({ type: message.type, bytes: file }, listen, {}, { seconds: message.seconds }).catch(() => "")
       : "";
     if (!heard) {
       await reply(message.chatId, "음성을 알아듣지 못했습니다. 다시 보내 주세요.");
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
 
   // 할 일 · 메모 · 저장 안 함을 가른다(MYH-233). Gemini 키가
   // 있으면 AI 가 먼저, 실패하면 규칙. 말을 붙여 보낸 글은 그 말을 따른다
-  const key = await siteAi();
+  const key = await siteAi({ task: "todo" });
   const fixed = said.kind === "free" ? null : said.kind;
   const decision = await classify(
     said.text.slice(0, MAX_MEMO),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { saveTranscriptEditAction } from "@/app/admin/ai/meetings/actions";
 
 type Line = { seq: number; text: string; at: string | null };
@@ -11,17 +11,20 @@ const button =
 
 /**
  * 회의 대본(MYH-265). 길어도 화면이 끝없이 내려가지 않게 상자 안에서 내린다.
- * 「✏️ 대본 고치기」 를 누르면 줄마다 고칠 수 있다(MYH-287) - 몇 분째는 그대로, 비운 줄은 지운다
+ * 「직접 고치기」 를 누르면 줄마다 고칠 수 있다(MYH-287) - 몇 분째는 그대로, 비운 줄은 지운다
  */
 export default function TranscriptEditor({
   meetingId,
   lines,
   editable,
+  tools,
 }: {
   meetingId: number;
   lines: Line[];
   /** 지금 대본을 보고 있고, 끝난 회의일 때만 */
   editable: boolean;
+  /** 대본 탭의 다른 버튼(AI에게 고쳐 달라기) - 「직접 고치기」 와 한 줄에(MYH-294) */
+  tools?: ReactNode;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -43,11 +46,14 @@ export default function TranscriptEditor({
             </li>
           ))}
         </ol>
-        {editable ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" className={button} onClick={() => (setEditing(true), setSaved(false))}>
-              ✏️ 대본 고치기
-            </button>
+        {editable || tools ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {tools}
+            {editable ? (
+              <button type="button" className={button} onClick={() => (setEditing(true), setSaved(false))}>
+                직접 고치기
+              </button>
+            ) : null}
             {saved ? (
               <span role="status" className="text-xs text-muted">
                 고쳤습니다. 요약 · 회의록은 「다시 만들기」 를 누르면 고친 대본으로 씁니다.

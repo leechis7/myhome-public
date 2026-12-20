@@ -8,12 +8,31 @@ const lines = [
 ];
 
 describe("polishPrompt", () => {
+  it("회의의 참석자를 넘기고, 줄로 나눈 용어집은 쉼표로 잇는다 (MYH-294)", () => {
+    const p = polishPrompt(polishBatches(lines)[0], {
+      glossary: "myhome\n오픈클로",
+      title: "t",
+      participants: "홍길동, 김철수",
+    });
+    expect(p).toContain("용어집: myhome, 오픈클로");
+    expect(p).toContain("참석자: 홍길동, 김철수");
+    expect(polishPrompt(polishBatches(lines)[0], { glossary: "", title: "t" })).not.toContain("참석자:");
+  });
+
   it("다듬을 줄에 번호를 붙이고 줄바꿈을 편다", () => {
     const p = polishPrompt(polishBatches(lines)[0], { glossary: "myhome, 오픈클로", title: "주간 회의" });
     expect(p).toContain("[0] 오늘 회의는 마이홈 배포 건입니다");
     expect(p).toContain("[2] 홍길동 님이 정리하기로 했습니다");
     expect(p).not.toContain("녹음 끊김 01:00");
     expect(p).toContain("용어집: myhome, 오픈클로");
+  });
+
+  it("기억한 요청을 넣는다 (MYH-293)", () => {
+    const batch = [{ seq: 0, text: "김 부장이 말했다" }];
+    const p = polishPrompt(batch, { glossary: "", title: "t", requests: ["김 부장은 김철수 부장으로", " "] });
+    expect(p).toContain("1. 김 부장은 김철수 부장으로");
+    expect(p.indexOf("1. 김 부장은")).toBeLessThan(p.indexOf("대본:"));
+    expect(polishPrompt(batch, { glossary: "", title: "t" })).not.toContain("고쳐 달라고 요청했다");
   });
 });
 

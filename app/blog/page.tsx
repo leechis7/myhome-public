@@ -22,7 +22,8 @@ export const dynamic = "force-dynamic";
 
 export default async function BlogPage({ searchParams }: PageProps<"/blog">) {
   const params = await searchParams;
-  const tag = typeof params.tag === "string" ? params.tag : undefined;
+  // 「전체 태그」 로 검색 버튼을 누르면 tag= 가 빈 채로 온다
+  const tag = typeof params.tag === "string" ? params.tag.trim() || undefined : undefined;
   const q =
     typeof params.q === "string" ? params.q.trim() || undefined : undefined;
 

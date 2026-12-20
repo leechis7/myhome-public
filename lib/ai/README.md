@@ -10,13 +10,18 @@
 | `index.ts` | `askAi` - 활성화된 엔진에 순서대로 요청하고, 실패하면 다음 엔진으로 넘어간다. 모두 실패하면 마지막 오류 원인을 던진다 |
 | `gemini.ts` | Gemini 호출(모델 순서, 사고(thinking) 비활성화, JSON 형식) |
 | `openclaw.ts` | OpenClaw 게이트웨이의 `/v1/chat/completions` 호출(에이전트를 모델 자리에 지정) |
+| `claude.ts` | Claude Messages API 호출(MYH-289). 음성 입력은 받지 않는다 |
+| `listen.ts` | 받아쓰기 엔진(Gemini · OpenAI)을 순서대로 호출한다 - 짧은 소리 `listenClip`, 긴 녹음 `listenLong` |
+| `openai.ts` | OpenAI `/v1/audio/transcriptions` 호출(받아쓰기 전용, 용어집은 `keywords`) |
+| `prices.ts` · `usage.ts` | 어림 비용 계산과 사용 기록(`ai_usage` 테이블). 요청한 글은 저장하지 않는다 |
 
-`lib/site/settings.ts` 의 `siteAi()` 가 환경설정(순서 · 엔진별 값)을 읽어
-`askAi` 에 전달할 엔진 목록을 구성한다.
+`lib/site/settings.ts` 의 `siteAi({ task })` 가 환경설정(순서 · 엔진별 값 · 일마다 엔진)을 읽어
+`askAi` 에 전달할 엔진 목록을 구성한다. `task`(`meeting` · `polish` · `todo` · `writing` · `chat`)를 주면
+그 일에 고른 엔진이 맨 앞에 오고, 호출할 때마다 사용량이 기록된다. 받아쓰기는 `siteListen()` 이 구성한다.
 
 ## 새 엔진을 추가하려면
 
-예: Claude API 를 `claude` 라는 이름으로 추가하는 경우.
+예: Claude API 를 `claude` 라는 이름으로 추가한 경우(MYH-289 에서 실제로 이렇게 추가했다).
 
 1. **엔진 목록** - `engines.ts` 의 `AI_ENGINES` 에 한 줄을 추가한다:
    `claude: { label: "Claude", needs: "API 키" }`.

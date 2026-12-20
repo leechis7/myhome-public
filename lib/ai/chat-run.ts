@@ -26,7 +26,7 @@ const MISS = {
 export async function runChat(messages: unknown, engine?: string): Promise<ChatReply> {
   const list = turns(messages);
   if (list.length === 0) return { error: "물을 말을 적거나 그림을 붙여 주세요." };
-  const all = await siteAi({ chat: true });
+  const all = await siteAi({ chat: true, task: "chat" });
   if (!all) return { error: "쓸 AI 엔진이 없습니다. 환경설정 › AI 사용 에서 켜 주세요." };
   const access = engine ? all.filter((a) => a.engine === engine) : all;
   if (access.length === 0) return { error: "고른 엔진을 쓸 수 없습니다. 환경설정 › AI 사용 을 확인하세요." };

@@ -19,7 +19,7 @@ import { assistantOn, meetingAiOn, siteAi } from "@/lib/site/settings";
 /** 대화창에서 고를 수 있는 엔진들(환경설정의 차례, 쓸 수 있는 것만). 맨 앞이 처음 값 */
 export async function chatEngines() {
   await requireAdmin();
-  const access = await siteAi({ chat: true });
+  const access = await siteAi({ chat: true, task: "chat" });
   return (access ?? []).map((a) => ({ key: a.engine, label: AI_ENGINES[a.engine].label }));
 }
 

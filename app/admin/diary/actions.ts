@@ -12,8 +12,8 @@ import { askAi } from "@/lib/ai";
 import { missOf } from "@/lib/ai/gemini";
 import { memosOfDay } from "@/lib/my-space/memos";
 import { DEFAULT_DIARY_PROMPT, renderDiaryPrompt } from "@/lib/my-space/diary-ai";
-import { diaryAiOn, diaryAiPrompt, siteAi, siteConfig } from "@/lib/site/settings";
-import { transcribeAudio } from "@/lib/ai/transcribe";
+import { diaryAiOn, diaryAiPrompt, siteAi, siteListen } from "@/lib/site/settings";
+import { listenClip } from "@/lib/ai/listen";
 
 /**
  * 일기장(MYH-213)을 쓰고 지운다. 암호화는 lib/my-space/diary.ts · lib/my-space/secrets.ts
@@ -102,7 +102,7 @@ export async function draftDiaryAction(dayValue: string): Promise<{ text?: strin
   if (!(await diaryAiOn())) {
     return { error: "환경설정 › AI 사용 에서 「나만 보는 글을 AI 로 보내기」 를 켜 주세요." };
   }
-  const access = await siteAi();
+  const access = await siteAi({ task: "writing" });
   if (!access) return { error: "쓸 AI 엔진이 없습니다. 환경설정 › AI 사용 에서 켜 주세요." };
   const memos = await memosOfDay(day);
   if (memos.length === 0) return { error: "이 날 적은 메모가 없습니다." };
@@ -133,19 +133,16 @@ export async function voiceDiaryAction(formData: FormData): Promise<{ text?: str
   if (!(await diaryAiOn())) {
     return { error: "환경설정 › AI 사용 에서 「나만 보는 글을 AI 로 보내기」 를 켜 주세요." };
   }
-  const key = (await siteConfig()).geminiApiKey;
-  if (!key) return { error: "받아쓰기는 Gemini 가 합니다. 환경설정 › AI 사용 에 Gemini 키를 넣어 주세요." };
+  const listen = await siteListen();
+  if (!listen) return { error: "받아쓸 엔진이 없습니다. 환경설정 › AI 사용 에 Gemini 나 OpenAI 키를 넣어 주세요." };
   const audio = formData.get("audio");
   if (!(audio instanceof File) || audio.size === 0 || audio.size > MAX_VOICE_BYTES || audio.type !== "audio/wav") {
     return { error: "녹음이 맞지 않습니다(5분까지)." };
   }
   try {
-    const heard = await transcribeAudio(
-      { type: "audio/wav", data: Buffer.from(await audio.arrayBuffer()).toString("base64") },
-      key,
-    );
+    const heard = await listenClip({ type: "audio/wav", bytes: Buffer.from(await audio.arrayBuffer()) }, listen);
     if (!heard) return { error: "말을 알아듣지 못했습니다. 다시 말해 주세요." };
-    const access = await siteAi();
+    const access = await siteAi({ task: "writing" });
     if (!access) return { text: heard, heard };
     const prompt = renderDiaryPrompt((await diaryAiPrompt()) ?? DEFAULT_DIARY_PROMPT, {
       day,

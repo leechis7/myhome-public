@@ -85,6 +85,34 @@
       "when": 1792126220427,
       "tag": "0011_meeting_transcripts",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792212620427,
+      "tag": "0012_ai_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792299020427,
+      "tag": "0013_meeting_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792385420427,
+      "tag": "0014_meeting_closed",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1792471820427,
+      "tag": "0015_meeting_jobs",
+      "breakpoints": true
     }
   ]
 }

@@ -71,15 +71,27 @@ services:
       TELEGRAM_INBOX: ${TELEGRAM_INBOX:-}
       # 선택. 책 찾기를 카카오로 한다. 비우면 Open Library
       KAKAO_REST_API_KEY: ${KAKAO_REST_API_KEY:-}
+      YES24_API_KEY: ${YES24_API_KEY:-}
+      NLK_CERT_KEY: ${NLK_CERT_KEY:-}
       # 선택. 고른 책의 소개를 Gemini 로 요약한다. 비우면 앞부분을 줄인다
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       AI_ENGINES: ${AI_ENGINES:-}
       MYHOME_API_TOKEN_SHA256: ${MYHOME_API_TOKEN_SHA256:-}
+      # 선택(MYH-297). 내 서비스 링크를 다른 주소로 검사한다(클릭 주소 → 검사 주소 JSON)
+      LINK_HEALTHCHECK_OVERRIDES: ${LINK_HEALTHCHECK_OVERRIDES:-}
       OPENCLAW_URL: ${OPENCLAW_URL:-}
       OPENCLAW_TOKEN: ${OPENCLAW_TOKEN:-}
       OPENCLAW_AGENT: ${OPENCLAW_AGENT:-}
       OPENCLAW_CHAT_AGENT: ${OPENCLAW_CHAT_AGENT:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
+      # 선택(MYH-289). Claude 는 글 엔진, OpenAI 는 받아쓰기 엔진. 환경설정에서도 넣는다
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_TRANSCRIBE_MODEL: ${OPENAI_TRANSCRIBE_MODEL:-}
+      LISTEN_ENGINES: ${LISTEN_ENGINES:-}
+      AI_TASK_ENGINES: ${AI_TASK_ENGINES:-}
       # 선택. 책 찾기가 내 Calibre 서재에서도 찾는다(환경설정에서도 넣는다)
       CALIBRE_URL: ${CALIBRE_URL:-}
       CALIBRE_USER: ${CALIBRE_USER:-}

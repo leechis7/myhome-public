@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Container from "@/components/Container";
 import { isAdmin } from "@/lib/security/auth";
-import { diaryAiOn, meetingAiOn, siteConfig } from "@/lib/site/settings";
+import { diaryAiOn, meetingAiOn, siteListen } from "@/lib/site/settings";
 import { inboxReady } from "@/lib/telegram/bot";
 
 export const metadata: Metadata = {
@@ -19,13 +19,14 @@ export const dynamic = "force-dynamic";
  */
 export default async function VoicePage() {
   if (!(await isAdmin())) redirect("/admin");
-  const [config, meeting, diary, telegram] = await Promise.all([
-    siteConfig(),
+  const [listen, meeting, diary, telegram] = await Promise.all([
+    siteListen(),
     meetingAiOn(),
     diaryAiOn(),
     inboxReady(),
   ]);
-  const gemini = Boolean(config.geminiApiKey);
+  // 받아쓰기 엔진(Gemini · OpenAI, MYH-289) 가운데 하나라도
+  const gemini = listen !== null;
   const items: { icon: string; title: string; where: string; href: string; ready: boolean; need?: string }[] = [
     {
       icon: "🎤",
@@ -41,7 +42,7 @@ export default async function VoicePage() {
       where: "회의 탭에서 녹음 → 30초씩 받아쓰기 · 끝나면 요약 · 할 일 카드 · 오픈클로에 맡기기",
       href: "/admin/ai/meetings",
       ready: meeting && gemini,
-      need: "환경설정 › 회의 받아쓰기 켜기 · Gemini 키",
+      need: "환경설정 › 회의 받아쓰기 켜기 · 받아쓰기 엔진(Gemini · OpenAI 키)",
     },
     {
       icon: "📁",
@@ -57,7 +58,7 @@ export default async function VoicePage() {
       where: "봇에 말로 보내면 받아써서 할 일 · 메모로",
       href: "/admin/memos",
       ready: telegram && gemini,
-      need: "텔레그램 받기(웹훅) · Gemini 키",
+      need: "텔레그램 받기(웹훅) · 받아쓰기 엔진(Gemini · OpenAI 키)",
     },
     {
       icon: "📔",
@@ -65,7 +66,7 @@ export default async function VoicePage() {
       where: "일기 쓰기 화면의 🎙 → 받아써서 일기 문장으로",
       href: "/admin/diary",
       ready: diary && gemini,
-      need: "환경설정 › 나만 보는 글을 AI 로 보내기 켜기 · Gemini 키",
+      need: "환경설정 › 나만 보는 글을 AI 로 보내기 켜기 · 받아쓰기 엔진(Gemini · OpenAI 키)",
     },
     {
       icon: "🔊",

@@ -12,7 +12,9 @@
 
 export const BOOK_SOURCES = {
   kakao: { label: "카카오", needs: "카카오 키" },
+  yes24: { label: "YES24", needs: "YES24 키" },
   calibre: { label: "내 서재", needs: "Calibre 계정" },
+  nlk: { label: "국립중앙도서관", needs: "국립중앙도서관 키" },
   openlibrary: { label: "Open Library", needs: null },
 } as const;
 

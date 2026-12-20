@@ -14,7 +14,7 @@ export default async function ReminderSettings({ notice }: { notice?: string }) 
   const env = envSetting("telegramReminders");
   return (
     <div id="reminders" className="mt-6 scroll-mt-24">
-      <h4 className="text-sm font-medium">미리 알림</h4>
+      <h4 className="text-base font-semibold">미리 알림</h4>
       <p className="mt-1 text-xs text-muted">
         할 일과 구글 캘린더 일정을 텔레그램으로 미리 알립니다. 날만 있는 것은 그 날 아침 8시(할 일은
         마감일, 시작일이 따로 있으면 시작일에도), 시각이 있는 것은 1시간 전 · 30분 전입니다.

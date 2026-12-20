@@ -32,7 +32,20 @@ export function polishBatches(lines: PolishLine[], max = BATCH_CHARS) {
   return out;
 }
 
-export function polishPrompt(lines: PolishLine[], { glossary, title }: { glossary: string; title: string }) {
+/**
+ * requests 는 사람이 대본을 이렇게 고쳐 달라고 한 요청(MYH-293) - 회의마다 기억해 둔 것.
+ * participants 는 회의에 적어 둔 참석자(MYH-294)
+ */
+export function polishPrompt(
+  lines: PolishLine[],
+  {
+    glossary,
+    title,
+    requests = [],
+    participants = "",
+  }: { glossary: string; title: string; requests?: string[]; participants?: string },
+) {
+  const asked = requests.map((r) => r.replace(/\s+/g, " ").trim()).filter(Boolean);
   return [
     "아래는 회의 녹음을 기계가 받아쓴 대본이다. 잘못 알아들은 말만 바로잡아라.",
     "",
@@ -44,7 +57,16 @@ export function polishPrompt(lines: PolishLine[], { glossary, title }: { glossar
     "- 다른 말 없이 「[번호] 고친 글」 줄만 답한다.",
     "",
     `회의: ${title}`,
-    `용어집: ${glossary.trim() || "(없음)"}`,
+    `용어집: ${glossary.trim().replace(/\s*\n\s*/g, ", ") || "(없음)"}`,
+    ...(participants.trim() ? [`참석자: ${participants.trim().replace(/\s+/g, " ")} (이름은 이 표기로 적는다)`] : []),
+    ...(asked.length
+      ? [
+          "",
+          "사람이 이 대본을 아래처럼 고쳐 달라고 요청했다. 줄 번호 규칙은 지키면서 요청을 반드시 따른다(이름 표기 · 말한 사람 표시 등).",
+          "서로 어긋나면 뒤의 요청을 따른다.",
+          ...asked.map((r, i) => `${i + 1}. ${r}`),
+        ]
+      : []),
     "",
     "대본:",
     ...lines.map((l) => `[${l.seq}] ${l.text.replace(/\s*\n\s*/g, " ")}`),

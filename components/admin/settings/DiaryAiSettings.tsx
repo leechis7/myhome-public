@@ -15,7 +15,7 @@ export default async function DiaryAiSettings({ notice }: { notice?: string }) {
   const env = envSetting("diaryAi");
   return (
     <div id="diary-ai" className="scroll-mt-24">
-      <h4 className="text-sm font-medium">나만 보는 글을 AI 로 보내기</h4>
+      <h4 className="text-base font-semibold">나만 보는 글을 AI 로 보내기</h4>
       <p className="mt-1 text-xs text-muted">
         켜면 일기 쓰기 화면의 「그날 메모로 초안」 이 그날 메모를 위의 AI 엔진으로 보냅니다. 메모 ·
         일기는 암호화해 두는 글이지만, 보내는 동안에는 그 엔진(Google · OpenAI 등)이 글을 읽습니다.

@@ -186,7 +186,7 @@ export async function lookupBooks(
  */
 export async function summarizeBookAction(title: string, description: string, author = "") {
   await requireAdmin();
-  const [ai, template] = await Promise.all([siteAi(), summaryPrompt()]);
+  const [ai, template] = await Promise.all([siteAi({ task: "writing" }), summaryPrompt()]);
   return summarizeBook(
     String(title ?? "").slice(0, 200),
     String(description ?? "").slice(0, 4000),

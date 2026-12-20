@@ -4,7 +4,8 @@
  * Gemini Files API 로 올려 쓰고, 다 쓰면 바로 지운다(소리를 남기지 않는다).
  */
 
-import { LISTEN_MODELS } from "@/lib/ai/gemini";
+import { LISTEN_MODELS, meter, type GeminiBody } from "@/lib/ai/gemini";
+import type { Usage } from "@/lib/ai/prices";
 
 const API = "https://generativelanguage.googleapis.com";
 const INLINE_MAX = 18 * 1024 * 1024;
@@ -71,7 +72,15 @@ export async function transcribeFile(
     inlineMax = INLINE_MAX,
     glossary = "",
     before = "",
-  }: { inlineMax?: number; glossary?: string; before?: string } = {},
+    models = LISTEN_MODELS,
+    onUsage,
+  }: {
+    inlineMax?: number;
+    glossary?: string;
+    before?: string;
+    models?: readonly string[];
+    onUsage?: (u: Usage) => void;
+  } = {},
 ) {
   let uploaded: { name: string; uri: string } | null = null;
   try {
@@ -86,7 +95,7 @@ export async function transcribeFile(
     // 모델마다 기다리는 한도. 소리 길이(16kHz 16비트 WAV 기준)만큼, 적어도 2분 · 많아야 15분.
     // 붐비는 모델은 답 없이 붙잡고 있기도 해서 넘기면 다음 모델로 간다(MYH-287)
     const wait = Math.min(15 * 60_000, Math.max(120_000, Math.round(bytes.length / 32)));
-    for (const model of LISTEN_MODELS) {
+    for (const model of models) {
       let res: Response;
       try {
         res = await fetch(`${API}/v1beta/models/${model}:generateContent`, {
@@ -108,7 +117,8 @@ export async function transcribeFile(
         if (res.status === 429 || res.status === 404 || res.status >= 500) continue;
         break;
       }
-      const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      const body = (await res.json()) as GeminiBody;
+      meter(body, model, onUsage);
       return (body.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
     }
     throw new Error(`받아쓰기 실패 ${last}`);
@@ -117,11 +127,30 @@ export async function transcribeFile(
   }
 }
 
-/** 받아쓴 글을 조각으로(빈 줄마다). 너무 긴 조각은 다시 자른다 */
-export function splitTranscript(text: string, max = 2000) {
+/**
+ * 받아쓴 글을 조각으로(빈 줄마다). OpenAI 는 빈 줄 없이 한 덩어리로 주기도 해서(MYH-289)
+ * 긴 문단은 문장 끝에서 soft 자 안쪽으로 나누고, 그래도 긴 것은 max 자로 자른다
+ */
+export function splitTranscript(text: string, max = 2000, soft = Math.min(500, max)) {
   const out: string[] = [];
+  const hard = (piece: string) => {
+    for (let i = 0; i < piece.length; i += max) out.push(piece.slice(i, i + max));
+  };
   for (const para of text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)) {
-    for (let i = 0; i < para.length; i += max) out.push(para.slice(i, i + max));
+    if (para.length <= soft) {
+      out.push(para);
+      continue;
+    }
+    let piece = "";
+    for (const sentence of para.split(/(?<=[.?!。？！])\s+/)) {
+      if (piece && piece.length + 1 + sentence.length > soft) {
+        hard(piece);
+        piece = sentence;
+      } else {
+        piece = piece ? `${piece} ${sentence}` : sentence;
+      }
+    }
+    if (piece) hard(piece);
   }
   return out;
 }

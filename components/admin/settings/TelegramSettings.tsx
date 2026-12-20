@@ -30,7 +30,7 @@ export default async function TelegramSettings({ notice }: { notice?: string }) 
   const message = notice ? notices[notice] : undefined;
   return (
     <div>
-      <h4 className="text-sm font-medium">메모 · 할 일 받기</h4>
+      <h4 className="text-base font-semibold">메모 · 할 일 받기</h4>
       {message ? (
         <p role="status" className="mt-3 text-sm text-foreground/80">
           {message}

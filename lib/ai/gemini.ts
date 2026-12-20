@@ -1,3 +1,5 @@
+import type { Usage } from "@/lib/ai/prices";
+
 /**
  * Gemini 부르기(MYH-233). 책 소개 요약과 텔레그램 판정이 같이 쓴다.
  *
@@ -43,7 +45,7 @@ export function missOf(error: unknown): GeminiMiss {
 export async function askGemini(
   prompt: string,
   key: string,
-  options: { timeoutMs: number; temperature?: number; schema?: Record<string, unknown> },
+  options: Parameters<typeof chatGemini>[2],
 ) {
   return chatGemini([{ role: "user", content: prompt }], key, options);
 }
@@ -65,6 +67,7 @@ export async function chatGemini(
     schema,
     system,
     models = MODELS,
+    onUsage,
   }: {
     timeoutMs: number;
     temperature?: number;
@@ -73,6 +76,8 @@ export async function chatGemini(
     system?: string;
     /** 차례로 써 볼 모델. 비우면 MODELS */
     models?: readonly string[];
+    /** 쓴 토큰(MYH-289) */
+    onUsage?: (u: Usage) => void;
   },
 ) {
   const config: Record<string, unknown> = { temperature, maxOutputTokens: 4096 };
@@ -88,8 +93,10 @@ export async function chatGemini(
     ],
   }));
   let res: Response | null = null;
+  let used = "";
   let timedOut = false;
   for (const model of models) {
+    used = model;
     // 붐비는 모델은 503 대신 답 없이 붙잡고 있기도 한다(MYH-287). timeoutMs 는 모델마다 -
     // 넘기면 다음 모델로 간다
     try {
@@ -106,10 +113,27 @@ export async function chatGemini(
   }
   if (!res && timedOut) throw new GeminiError("slow");
   if (!res?.ok) throw new GeminiError(res?.status === 429 ? "quota" : "error");
-  const body = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
+  const body = (await res.json()) as GeminiBody;
+  meter(body, used, onUsage);
   return body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+}
+
+export type GeminiBody = {
+  candidates?: { content?: { parts?: { text?: string }[] } }[];
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+};
+
+/** 응답의 usageMetadata 를 알린다(MYH-289) */
+export function meter(body: GeminiBody, model: string, onUsage?: (u: Usage) => void, seconds?: number) {
+  const u = body.usageMetadata;
+  if (!onUsage || !u) return;
+  onUsage({
+    engine: "gemini",
+    model,
+    inputTokens: u.promptTokenCount ?? 0,
+    outputTokens: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0),
+    seconds,
+  });
 }
 
 function call(

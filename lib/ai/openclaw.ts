@@ -1,4 +1,5 @@
 import { GeminiError } from "@/lib/ai/gemini";
+import type { Usage } from "@/lib/ai/prices";
 
 /**
  * 오픈클로 게이트웨이에 묻기(MYH-246). 게이트웨이의 OpenAI 호환 주소
@@ -19,7 +20,7 @@ export type ChatImage = { type: string; data: string };
 export type ChatTurn = { role: "user" | "assistant"; content: string; images?: ChatImage[] };
 
 /** OpenAI 꼴 메시지로. 그림이 있으면 content 가 글 · image_url(data: 주소) 배열이 된다 */
-function toOpenAi({ role, content, images }: ChatTurn) {
+export function toOpenAi({ role, content, images }: ChatTurn) {
   if (!images?.length) return { role, content };
   return {
     role,
@@ -41,15 +42,21 @@ export async function askOpenClaw(
     timeoutMs,
     temperature = 0.3,
     schema,
-  }: { timeoutMs: number; temperature?: number; schema?: Record<string, unknown> },
+    onUsage,
+  }: { timeoutMs: number; temperature?: number; schema?: Record<string, unknown>; onUsage?: (u: Usage) => void },
 ) {
-  const content = schema
-    ? `${prompt}\n\n다른 말 없이 이 JSON 꼴로만 답하라(값이 없으면 빈 글자): ${JSON.stringify(
-        shapeOf(schema),
-      )}`
-    : prompt;
-  const text = await chatOpenClaw([{ role: "user", content }], { url, token, agent }, { timeoutMs, temperature });
-  if (!schema) return text;
+  const content = schema ? withJsonShape(prompt, schema) : prompt;
+  const text = await chatOpenClaw([{ role: "user", content }], { url, token, agent }, { timeoutMs, temperature, onUsage });
+  return schema ? pickJson(text) : text;
+}
+
+/** 응답 꼴을 강제할 수 없는 엔진(오픈클로 · Claude)에 JSON 꼴을 글로 일러 준다 */
+export function withJsonShape(prompt: string, schema: Record<string, unknown>) {
+  return `${prompt}\n\n다른 말 없이 이 JSON 꼴로만 답하라(값이 없으면 빈 글자): ${JSON.stringify(shapeOf(schema))}`;
+}
+
+/** 답에서 { … } 만 떼어 낸다 */
+export function pickJson(text: string) {
   const json = text.match(/\{[\s\S]*\}/);
   if (!json) throw new GeminiError("error");
   return json[0];
@@ -63,7 +70,8 @@ export async function chatOpenClaw(
     timeoutMs,
     temperature = 0.3,
     system,
-  }: { timeoutMs: number; temperature?: number; system?: string },
+    onUsage,
+  }: { timeoutMs: number; temperature?: number; system?: string; onUsage?: (u: Usage) => void },
 ) {
   // 시스템 글(AI 비서의 할 일 · 일정, MYH-260)은 맨 앞에
   const turns = [...(system ? [{ role: "system", content: system }] : []), ...messages.map(toOpenAi)];
@@ -75,7 +83,16 @@ export async function chatOpenClaw(
     cache: "no-store",
   });
   if (!res.ok) throw new GeminiError(res.status === 429 ? "quota" : "error");
-  const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const body = (await res.json()) as {
+    choices?: { message?: { content?: string } }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+  onUsage?.({
+    engine: "openclaw",
+    model: `openclaw/${agent}`,
+    inputTokens: body.usage?.prompt_tokens ?? 0,
+    outputTokens: body.usage?.completion_tokens ?? 0,
+  });
   return body.choices?.[0]?.message?.content ?? "";
 }
 

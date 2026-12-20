@@ -50,6 +50,41 @@ export function hostOf(url: string) {
 
 export type LinkStatus = "살아 있음" | "오류 응답" | "닿지 않음";
 
+/** 서버에서만 쓰는 선택적 검사 주소. 클릭 주소는 바꾸지 않는다. */
+function healthcheckUrl(url: string): string {
+  const raw = process.env.LINK_HEALTHCHECK_OVERRIDES;
+  if (!raw) return url;
+  try {
+    const overrides: unknown = JSON.parse(raw);
+    if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
+      return url;
+    }
+    const key = new URL(url).href;
+    for (const [source, target] of Object.entries(overrides)) {
+      if (typeof target !== "string") continue;
+      let sourceUrl: URL;
+      let targetUrl: URL;
+      try {
+        sourceUrl = new URL(source);
+        targetUrl = new URL(target);
+      } catch {
+        continue;
+      }
+      if (
+        sourceUrl.href === key &&
+        ["http:", "https:"].includes(targetUrl.protocol) &&
+        !targetUrl.username &&
+        !targetUrl.password
+      ) {
+        return targetUrl.href;
+      }
+    }
+  } catch {
+    // 잘못된 설정은 원래 주소로 검사한다. 정상으로 위장하지 않는다.
+  }
+  return url;
+}
+
 /**
  * 주소가 응답하는지 짧게 물어본다.
  *
@@ -69,7 +104,7 @@ export async function checkLink(
   timeoutMs = 3000,
 ): Promise<LinkStatus> {
   try {
-    const res = await fetch(url, {
+    const res = await fetch(healthcheckUrl(url), {
       method: "GET",
       redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs),

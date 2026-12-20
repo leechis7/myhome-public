@@ -40,7 +40,7 @@ export function joinSamples(parts: Float32Array[]) {
   return out;
 }
 
-/** 소리가 거의 없는가(가장 큰 소리가 문턱 아래). 조용한 조각은 보내지 않는다 */
+/** 소리가 거의 없는가(가장 큰 소리가 문턱 아래). 조용한 조각은 받아쓰지 않는다 */
 export function isSilent(samples: Float32Array, threshold = 0.01) {
   for (let i = 0; i < samples.length; i++) if (Math.abs(samples[i]) >= threshold) return false;
   return true;

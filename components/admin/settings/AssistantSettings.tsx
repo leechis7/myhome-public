@@ -14,8 +14,8 @@ export default async function AssistantSettings({ notice }: { notice?: string })
   const on = await assistantOn();
   const env = envSetting("aiAssistant");
   return (
-    <div id="ai-assistant" className="mt-6 scroll-mt-24">
-      <h4 className="text-sm font-medium">AI 비서</h4>
+    <div id="ai-assistant" className="scroll-mt-24">
+      <h4 className="text-base font-semibold">AI 비서</h4>
       <p className="mt-1 text-xs text-muted">
         켜면 AI 대화창이 남은 할 일과 7일 안의 일정을 위의 AI 엔진으로 함께 보내, 그것을 보고
         답합니다(「이번 주 뭐 있어?」). 「내일 7시 운동 넣어줘」 처럼 말하면 넣을 단추를 보여 주고,

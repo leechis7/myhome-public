@@ -3,13 +3,27 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/security/auth";
-import { configSources, saveConfig, type SettingName } from "@/lib/site/settings";
+import { configSources, saveConfig, siteConfig, type SettingName } from "@/lib/site/settings";
 import { isEditorKind } from "@/lib/posts/editor-kinds";
 import { isBookSource, moveSource, readSources, writeSources } from "@/lib/books/sources";
-import { isKakaoKey } from "@/lib/books/lookup-key";
+import { isKakaoKey, isNlkKey, isYes24Key } from "@/lib/books/lookup-key";
 import { DEFAULT_SUMMARY_PROMPT } from "@/lib/books/summary";
 import { hashToken, newToken } from "@/lib/api/auth";
-import { isAiEngine, moveEngine, readEngines, writeEngines } from "@/lib/ai/engines";
+import {
+  isAiEngine,
+  isListenEngine,
+  modelOf,
+  moveEngine,
+  readEngines,
+  readListenEngines,
+  TASK_NAMES,
+  writeEngines,
+  writeTaskEngines,
+  type AiEngine,
+  type AiTask,
+} from "@/lib/ai/engines";
+import { errorOf, testClaudeKey } from "@/lib/ai/claude";
+import { testOpenAiKey } from "@/lib/ai/openai";
 import { DEFAULT_TODO_PROMPT } from "@/lib/telegram/classify";
 import { DEFAULT_POST_PROMPT } from "@/lib/posts/ai-meta";
 import { DEFAULT_DIARY_PROMPT } from "@/lib/my-space/diary-ai";
@@ -24,7 +38,7 @@ export async function saveOutsideAction(formData: FormData) {
   await requireAdmin();
   // 돌아갈 서비스 칸. 정해 둔 것만
   const at = String(formData.get("anchor") ?? "");
-  const anchor = ["telegram", "search", "gemini", "openclaw", "ai", "stats", "calibre", "kakao", "book-search"].includes(at) ? at : "settings";
+  const anchor = ["telegram", "search", "gemini", "claude", "openai", "openclaw", "ai", "stats", "calibre", "kakao", "yes24", "nlk", "book-search"].includes(at) ? at : "settings";
   const back = (out: string) => `/admin/settings?out=${out}&at=${anchor}#${anchor}`;
   const sources = await configSources();
   const take = (name: SettingName, max: number) => {
@@ -48,11 +62,29 @@ export async function saveOutsideAction(formData: FormData) {
   if (token && !/^\d{5,15}:[\w-]{20,}$/.test(token)) redirect(back("token"));
   const kakao = secret("kakaoRestKey", 100);
   if (kakao && !isKakaoKey(kakao)) redirect(back("kakao"));
+  const yes24 = secret("yes24ApiKey", 200);
+  if (yes24 && !isYes24Key(yes24)) redirect(back("yes24"));
+  const nlk = secret("nlkCertKey", 200);
+  if (nlk && !isNlkKey(nlk)) redirect(back("nlk"));
   const calibreUrl = take("calibreUrl", 300);
   if (calibreUrl && !/^https?:\/\/\S+$/.test(calibreUrl)) redirect(back("calibre"));
   const gemini = secret("geminiApiKey", 200);
   // 「AIza…」 꼴과 새 꼴(「AQ.…」, 점이 든다)이 다 있다
   if (gemini && !/^[\w.-]{20,200}$/.test(gemini)) redirect(back("gemini"));
+  const claude = secret("anthropicApiKey", 300);
+  if (claude && !/^sk-ant-[\w-]{20,}$/.test(claude)) redirect(back("claude"));
+  const openai = secret("openaiApiKey", 300);
+  if (openai && !/^sk-[\w-]{20,}$/.test(openai)) redirect(back("openai"));
+  // 모델은 이름 꼴만 본다(목록 밖 새 모델도 .env 로는 쓸 수 있다)
+  const model = (name: SettingName) => {
+    const value = take(name, 80);
+    if (value && !/^[\w.-]+$/.test(value)) redirect(back("model"));
+    return value;
+  };
+  const geminiModel = model("geminiModel");
+  const claudeModel = model("claudeModel");
+  const openaiModel = model("openaiModel");
+  const openaiListenModel = model("openaiListenModel");
   const openclawUrl = take("openclawUrl", 300);
   if (openclawUrl && !/^https?:\/\/\S+$/.test(openclawUrl)) redirect(back("openclaw"));
   const openclawAgent = take("openclawAgent", 64);
@@ -73,11 +105,19 @@ export async function saveOutsideAction(formData: FormData) {
     indexnowKey,
     monitoringDashboard: dashboard,
     geminiApiKey: gemini,
+    geminiModel,
+    anthropicApiKey: claude,
+    claudeModel,
+    openaiApiKey: openai,
+    openaiModel,
+    openaiListenModel,
     openclawUrl,
     openclawToken: secret("openclawToken", 500),
     openclawAgent,
     openclawChatAgent,
     kakaoRestKey: kakao,
+    yes24ApiKey: yes24,
+    nlkCertKey: nlk,
     calibreUrl,
     calibreUser: take("calibreUser", 100),
     calibrePassword: secret("calibrePassword", 200),
@@ -141,6 +181,112 @@ export async function saveAiEnginesAction(formData: FormData) {
   if (isAiEngine(engine) && (dir === "up" || dir === "down")) list = moveEngine(list, engine, dir);
   await saveConfig({ aiEngines: writeEngines(list) });
   redirect("/admin/settings?out=saved&at=ai#ai");
+}
+
+/** 받아쓰기 엔진의 차례 · 사용(MYH-289). AI 엔진 차례와 같은 꼴 */
+export async function saveListenEnginesAction(formData: FormData) {
+  await requireAdmin();
+  const on = new Set(formData.getAll("on").map(String));
+  let list = readListenEngines(
+    formData
+      .getAll("order")
+      .map(String)
+      .map((e) => (on.has(e) ? e : `-${e}`))
+      .join(","),
+  );
+  const [engine, dir] = String(formData.get("move") ?? "").split(":");
+  if (isListenEngine(engine) && (dir === "up" || dir === "down")) list = moveEngine(list, engine, dir);
+  await saveConfig({ listenEngines: writeEngines(list) });
+  redirect("/admin/settings?out=saved&at=listen#listen");
+}
+
+/** 일마다 먼저 쓸 엔진(MYH-289). 비우면 차례대로 */
+export async function saveTaskEnginesAction(formData: FormData) {
+  await requireAdmin();
+  const map: Partial<Record<AiTask, AiEngine>> = {};
+  for (const task of TASK_NAMES) {
+    const engine = formData.get(`task-${task}`);
+    if (isAiEngine(engine)) map[task] = engine;
+  }
+  await saveConfig({ aiTaskEngines: writeTaskEngines(map) || null });
+  redirect("/admin/settings?out=saved&at=tasks#tasks");
+}
+
+export type KeyTest = { ok: boolean; message: string };
+
+/**
+ * 키 연결 확인(MYH-289). 저장된 키로 모델 목록만 받아 본다 - 돈이 들지 않는다.
+ * 키 값은 돌려주지 않는다
+ */
+export async function testAiKeyAction(engine: string): Promise<KeyTest> {
+  await requireAdmin();
+  const c = await siteConfig();
+  // 회사가 돌려준 설명(영어)을 붙인다 - 크레딧 · 계정 보류처럼 까닭이 여러 가지다
+  const fail = (status: number, detail = ""): KeyTest => ({
+    ok: false,
+    message:
+      (status === 401 || status === 403
+        ? `키가 맞지 않거나 권한이 없습니다(${status}).`
+        : status === 429
+          ? "요청 한도를 넘었습니다(429). 잠시 뒤 다시 해 보세요."
+          : `연결하지 못했습니다(${status}).`) + (detail ? ` 「${detail}」` : ""),
+  });
+  try {
+    if (engine === "gemini") {
+      if (!c.geminiApiKey) return { ok: false, message: "저장된 키가 없습니다." };
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+        headers: { "x-goog-api-key": c.geminiApiKey },
+        signal: AbortSignal.timeout(15_000),
+        cache: "no-store",
+      });
+      if (!res.ok) return fail(res.status, await errorOf(res));
+      const body = (await res.json()) as { models?: { name: string }[] };
+      const names = (body.models ?? []).map((m) => m.name.replace(/^models\//, ""));
+      const picked = modelOf("geminiModel", c.geminiModel);
+      return {
+        ok: true,
+        message: `연결됨 · 모델 ${names.length}개${picked && !names.includes(picked) ? ` · 고른 모델 ${picked} 는 목록에 없습니다` : ""}`,
+      };
+    }
+    if (engine === "claude") {
+      if (!c.anthropicApiKey) return { ok: false, message: "저장된 키가 없습니다." };
+      const r = await testClaudeKey(c.anthropicApiKey);
+      if (!r.ok) return fail(r.status, r.message);
+      const picked = modelOf("claudeModel", c.claudeModel);
+      return {
+        ok: true,
+        message: `연결됨 · 모델 ${r.models.length}개${r.models.includes(picked) ? ` · ${picked} 사용 가능` : ` · 고른 모델 ${picked} 는 목록에 없습니다`}`,
+      };
+    }
+    if (engine === "openai") {
+      if (!c.openaiApiKey) return { ok: false, message: "저장된 키가 없습니다." };
+      const r = await testOpenAiKey(c.openaiApiKey);
+      if (!r.ok) return fail(r.status, r.message);
+      const picked = [modelOf("openaiModel", c.openaiModel), modelOf("openaiListenModel", c.openaiListenModel)];
+      const missing = picked.filter((m) => !r.models.includes(m));
+      return {
+        ok: true,
+        message: `연결됨 · 모델 ${r.models.length}개 · ${
+          missing.length ? `고른 모델 ${missing.join(", ")} 는 목록에 없습니다` : `${picked.join(", ")} 사용 가능`
+        }`,
+      };
+    }
+    if (engine === "openclaw") {
+      if (!c.openclawUrl || !c.openclawToken) return { ok: false, message: "주소 · 토큰이 없습니다." };
+      const res = await fetch(`${c.openclawUrl.replace(/\/+$/, "")}/v1/models`, {
+        headers: { authorization: `Bearer ${c.openclawToken}` },
+        signal: AbortSignal.timeout(15_000),
+        cache: "no-store",
+      });
+      return res.ok ? { ok: true, message: "연결됨" } : fail(res.status);
+    }
+    return { ok: false, message: "모르는 엔진입니다." };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error && e.name === "TimeoutError" ? "15초 안에 답이 없습니다." : "연결하지 못했습니다.",
+    };
+  }
 }
 
 /**

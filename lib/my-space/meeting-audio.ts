@@ -4,13 +4,23 @@ import { decryptBytes, encryptBytes } from "@/lib/security/secret-crypto";
 import { secretDir } from "@/lib/uploads/storage";
 
 /**
- * 회의 소리를 잠깐 둔다(MYH-287). 환경설정에서 「끝나면 전체 녹음으로 다시 받아쓰기」 를
- * 켰을 때만 쓴다. 30초 조각을 받는 대로 암호화해 둔다. 다시 받아쓴 뒤에도 남겨 두고, 회의
- * 화면의 「녹음 파일 지우기」 나 회의 삭제로만 지운다. 비밀글 파일 자리(secretDir) 아래
+ * 회의 소리를 둔다(MYH-287). 환경설정에서 「녹음 파일을 남긴다」 를 켰을 때만 쓴다. 30초
+ * 조각을 받는 대로 암호화해 둔다. 회의 화면 · 회의 목록의 「녹음 파일 지우기」 나 회의
+ * 삭제로만 지운다. 비밀글 파일 자리(secretDir) 아래
  * meeting-audio/<회의>/ 에 둔다.
  *
  * 조각은 WAV 머리를 뗀 16비트 PCM 이다. 파일 이름이 「차례-시작ms」 라 따로 표가 없다.
  */
+
+/** 녹음 파일(PCM 바이트)이 몇 분인가. 1분 아래도 1분 */
+export function audioMinutes(bytes: number) {
+  return Math.max(1, Math.ceil(bytes / (AUDIO_RATE * 2 * 60)));
+}
+
+/** 녹음 파일 크기 「42분 · 81MB」 */
+export function audioLabel(bytes: number) {
+  return `${audioMinutes(bytes)}분 · ${Math.max(1, Math.round(bytes / 1024 / 1024))}MB`;
+}
 
 /** 받는 소리의 꼴. 화면(MeetingRecorder)이 16kHz 한 소리길 16비트로 만든다 */
 export const AUDIO_RATE = 16_000;
@@ -156,4 +166,27 @@ export function groupChunks<T extends { at: number; size: number }>(chunks: T[],
     }
   }
   return groups;
+}
+
+/**
+ * 묶어 받아쓴 덩어리의 줄마다 시각을 어림한다(MYH-294). 받아쓰기 엔진은 시각을 주지 않아,
+ * 글자 수를 소리 길이에 고르게 펴서 줄이 시작하는 글자가 소리의 어디쯤인지로 센다.
+ * 덩어리 안 조각마다 시작 때(at, 녹음 시작부터 ms)를 따르므로, 녹음이 끊겼던 사이도 건너뛴다.
+ * items 는 덩어리의 조각들(차례대로, bytes 는 PCM 크기). 줄마다 녹음 시작부터 ms 를 돌려준다
+ */
+export function spreadTimes(parts: string[], items: { at: number; bytes: number }[]) {
+  const chars = parts.reduce((n, p) => n + p.length, 0);
+  const bytes = items.reduce((n, c) => n + c.bytes, 0);
+  const first = items[0]?.at ?? 0;
+  if (chars === 0 || bytes === 0) return parts.map(() => first);
+  let offset = 0;
+  return parts.map((part) => {
+    let pos = (offset / chars) * bytes;
+    offset += part.length;
+    for (const c of items) {
+      if (pos < c.bytes) return Math.round(c.at + (pos / (AUDIO_RATE * 2)) * 1000);
+      pos -= c.bytes;
+    }
+    return items.at(-1)!.at;
+  });
 }

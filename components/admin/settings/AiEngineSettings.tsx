@@ -14,13 +14,19 @@ const small =
 export default async function AiEngineSettings({ notice }: { notice?: string }) {
   const c = await siteConfig();
   const list = readEngines(c.aiEngines);
-  const ready = { openclaw: Boolean(c.openclawUrl && c.openclawToken), gemini: Boolean(c.geminiApiKey) };
+  const ready = {
+    openclaw: Boolean(c.openclawUrl && c.openclawToken),
+    gemini: Boolean(c.geminiApiKey),
+    claude: Boolean(c.anthropicApiKey),
+    openai: Boolean(c.openaiApiKey),
+  };
   return (
     <div>
-      <h4 className="text-sm font-medium">쓰는 엔진과 차례</h4>
+      <h4 className="text-base font-semibold">쓰는 엔진과 차례</h4>
       <p className="mt-1 text-xs text-muted">
-        책 소개 요약 · 할 일 · 메모 분류를 위에 있는 엔진부터 묻고, 안 되면 다음 것으로
-        넘어갑니다. 다 안 되면 AI 없이(소개 앞부분 줄이기 · 규칙) 합니다.
+        요약 · 분류 · 회의록처럼 글을 다루는 일을 위에 있는 엔진부터 묻고, 안 되면 다음
+        것으로 넘어갑니다. 아래 「일마다 쓸 엔진」 에서 고른 엔진이 그 일에는 먼저입니다. 다 안
+        되면 AI 없이(소개 앞부분 줄이기 · 규칙) 합니다.
       </p>
       {envSetting("aiEngines") ? (
         <>

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 /**
- * AI 화면(MYH-274): 대화 · 회의 · 음성 탭. 마이크 · AI 엔진에 기대는 것은
+ * AI 화면(MYH-274): 대화 · 회의 · 음성 · 사용량 탭. 마이크 · AI 엔진에 기대는 것은
  * 보지 않는다(단위 시험 · 손 시험). 화면이 열리고 길이 이어지는지만 본다.
  */
 test.describe("AI", () => {
@@ -26,6 +26,12 @@ test.describe("AI", () => {
     const list = page.getByRole("list", { name: "음성 기능" });
     await expect(list.getByRole("listitem")).toHaveCount(7);
     await expect(list.getByRole("link", { name: /회의 받아쓰기/ })).toHaveAttribute("href", "/admin/ai/meetings");
+
+    // 사용량은 환경설정이 아니라 AI 의 탭이다(MYH-295)
+    await tabs.getByRole("link", { name: "📊 사용량" }).click();
+    await expect(page).toHaveURL(/\/admin\/ai\/usage$/);
+    await expect(page.getByRole("heading", { name: "AI 사용량", level: 1 })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "달" })).toBeVisible();
   });
 
   test("휴대폰에서 대화 탭은 텔레그램처럼 한 화면에: 탭 · 입력칸이 함께 보이고 대화만 스크롤", async ({ page }) => {

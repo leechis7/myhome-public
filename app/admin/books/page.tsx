@@ -6,7 +6,7 @@ import BookEditor from "@/components/admin/BookEditor";
 import { isAdmin } from "@/lib/security/auth";
 import { listBooks, readBookFilter } from "@/lib/books";
 import { lookupSource } from "@/lib/books/lookup";
-import { lookupAccess } from "@/lib/books/lookup-key";
+import { lookupAccess, readySources } from "@/lib/books/lookup-key";
 import { BOOK_CATEGORY, BOOK_KIND, listCodes } from "@/lib/codes";
 import { siteAi } from "@/lib/site/settings";
 
@@ -65,11 +65,7 @@ export default async function AdminBooksPage({
           kinds={kinds}
           categories={categories}
           // 키 · 계정이 있는 출처만 적는다
-          lookupSource={lookupSource(
-            access.order.filter(
-              (s) => (s !== "kakao" || access.kakaoKey) && (s !== "calibre" || access.calibre),
-            ),
-          )}
+          lookupSource={lookupSource(access.order.filter((s) => readySources(access)[s]))}
           filter={readBookFilter(params)}
           // 저장하다 막혀 돌아왔거나(?be=) ?add=1 이면 「책 추가」 를 펼쳐 둔다
           addOpen={params.add === "1" || Boolean(error)}

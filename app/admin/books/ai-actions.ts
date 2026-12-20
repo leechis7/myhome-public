@@ -39,7 +39,7 @@ export async function suggestReviewAction(input: {
   await requireAdmin();
   const note = String(input.note ?? "").trim();
   if (note.length < 20) return { error: "독서 노트를 조금 더 쓴 뒤에 해 주세요." };
-  const access = await siteAi();
+  const access = await siteAi({ task: "writing" });
   if (!access) return { error: NO_ENGINE };
   const [book] = await getDb()
     .select({ title: books.title, author: books.author })
@@ -70,7 +70,7 @@ export async function suggestCategoryAction(input: {
   await requireAdmin();
   const title = String(input.title ?? "").trim();
   if (!title) return { error: "제목을 먼저 적어 주세요." };
-  const access = await siteAi();
+  const access = await siteAi({ task: "writing" });
   if (!access) return { error: NO_ENGINE };
   const codes = await listCodes(BOOK_CATEGORY);
   if (codes.length === 0) return { error: "고를 분류가 없습니다. 관리 › 설정 › 코드에서 만들어 주세요." };

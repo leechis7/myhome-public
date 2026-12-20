@@ -15,7 +15,7 @@ export async function checkSpam(
   id: number,
   { where, author, body, back }: { where: "guestbook" | "comment"; author: string; body: string; back: string },
 ) {
-  const access = await siteAi();
+  const access = await siteAi({ task: "writing" });
   if (!access) return;
   let verdict: { reason: string } | null;
   try {

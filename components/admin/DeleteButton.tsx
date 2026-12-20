@@ -34,8 +34,16 @@ export default function DeleteButton({
   children = "삭제",
   className,
   "aria-label": ariaLabel,
+  confirmLabel = "예, 지웁니다",
+  confirmClassName = "rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90",
   ...rest
-}: ComponentProps<"button"> & { confirmMessage: string }) {
+}: ComponentProps<"button"> & {
+  confirmMessage: string;
+  /** 한 번 더 누르는 단추의 글. 지우는 것이 아닐 때(회의 마감 - MYH-294) 바꾼다 */
+  confirmLabel?: string;
+  /** 한 번 더 누르는 단추의 모양. 지우는 것이 아니면 빨갛지 않게(MYH-294) */
+  confirmClassName?: string;
+}) {
   return (
     <details className="group inline-flex flex-wrap items-center gap-2 align-middle open:basis-full">
       <summary
@@ -47,11 +55,8 @@ export default function DeleteButton({
       </summary>
       <span className="inline-flex flex-wrap items-center gap-2">
         <span className="text-sm text-foreground/80">{confirmMessage}</span>
-        <SubmitButton
-          {...rest}
-          className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-        >
-          예, 지웁니다
+        <SubmitButton {...rest} className={confirmClassName}>
+          {confirmLabel}
         </SubmitButton>
       </span>
     </details>

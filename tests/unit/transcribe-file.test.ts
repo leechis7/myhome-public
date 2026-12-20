@@ -8,3 +8,10 @@ describe("splitTranscript (MYH-271)", () => {
     expect(splitTranscript("")).toEqual([]);
   });
 });
+
+describe("splitTranscript - 빈 줄 없는 긴 글 (MYH-289)", () => {
+  it("문장 끝에서 나눈다", () => {
+    const text = "첫 문장입니다. 둘째 문장이에요? 셋째!";
+    expect(splitTranscript(text, 2000, 20)).toEqual(["첫 문장입니다. 둘째 문장이에요?", "셋째!"]);
+  });
+});

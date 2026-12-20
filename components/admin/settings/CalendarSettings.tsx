@@ -31,7 +31,7 @@ export default async function CalendarSettings({ notice }: { notice?: string }) 
   if (calendarsFromEnv()) {
     return (
       <div id="calendar" className="scroll-mt-24">
-        <h4 className="text-sm font-medium">캘린더 (내 공간 › 일정)</h4>
+        <h4 className="text-base font-semibold">캘린더 (내 공간 › 일정)</h4>
         <p className="mt-3 text-xs text-emerald-700 dark:text-emerald-400">
           ● .env 의 GOOGLE_CALENDAR_ICAL 을 씁니다 · 캘린더 {urls.length}개
           {urls.some((c) => c.name) ? `(${urls.map((c) => c.name || "이름 없음").join(", ")})` : ""}
@@ -41,7 +41,7 @@ export default async function CalendarSettings({ notice }: { notice?: string }) 
   }
   return (
     <div id="calendar" className="scroll-mt-24">
-      <h4 className="text-sm font-medium">캘린더 (내 공간 › 일정)</h4>
+      <h4 className="text-base font-semibold">캘린더 (내 공간 › 일정)</h4>
       {message ? (
         <p role="status" className="mt-3 text-sm text-foreground/80">
           {message}

@@ -15,8 +15,9 @@
   짧은 글, 비공개 비밀글(서버에서 암호화해 저장). 마크다운 기반이며 위지윅 편집기 3종
   가운데 선택한다. 이미지는 붙여넣기 · 끌어다 놓기로 업로드한다
 - **책**: 읽는 중 · 읽고 싶은 책 · 다 읽음 · 읽다 만 책, 분류, 책별 독서 노트와
-  별점. 제목 · ISBN 으로 검색해 정보를 채운다 — 카카오 · 내 Calibre 서재 · Open Library 에서
-  검색하고(순서와 사용 여부는 선택한다), 선택한 책의 소개는 AI(Gemini)가 한두 줄로 요약한다
+  별점. 제목 · ISBN 으로 검색해 정보를 채운다 — 카카오 · YES24 · 내 Calibre 서재 ·
+  국립중앙도서관 · Open Library 에서 검색하고(순서와 사용 여부는 선택한다), 선택한 책의
+  소개는 AI(Gemini)가 한두 줄로 요약한다
 - **소통**: 댓글 · 방명록(「나에게만 보내기」 로 연락도 가능). 텔레그램으로
   알림을 받을 수 있다
 - **내 공간**(본인 전용, 암호화해 저장): 하루 한 편 일기장, 메모, 할 일, 구글
@@ -81,7 +82,7 @@ docker compose logs app | grep "처음 설정 코드"
 2. **관리 › 설정 › 사이트**: 이름 · 제목 · 한 줄 소개 · 대표 메일. 비워 두면
    「홍길동」 같은 예시 값이 표시된다
 3. **관리 › 설정 › 프로필**: 소개 글 · 연락 수단 · 경력 · 기술 · 수행 업무
-4. **관리 › 설정 › 환경설정**: 기본 편집기, 텔레그램 알림 · 카카오 책 검색 ·
+4. **관리 › 설정 › 환경설정**: 기본 편집기, 텔레그램 알림 · 책 검색(카카오 · YES24 · 국립중앙도서관) ·
    Gemini 요약 · 통계 같은 외부 서비스(사용하는 것만)
 5. **관리 › 설정 › 보안**: 패스키(얼굴 · 지문)를 등록해 두면 비밀번호 없이 로그인할 수 있다
 6. **관리 › 설정 › 메뉴**: 상단 메뉴의 항목과 순서
@@ -265,7 +266,6 @@ cd ~ && sudo rm -rf ~/myhome       # .env · compose.yaml (설치 폴더에 둔 
 | `PORT` | 서비스 포트. 기본값 `3000` |
 | `MYHOME_VERSION` | 사용할 이미지 버전. 기본값 `latest` |
 | `TELEGRAM_INBOX` | `off` 이면 이 서버에서는 텔레그램 메모 · 할 일을 수신하지 않는다(같은 봇을 사용하는 개발 서버 등). 봇 하나당 수신 서버는 하나뿐이다 |
-| `GEMINI_MODEL` | 사용할 Gemini 모델 하나. 비우면 `gemini-flash-lite-latest`, 한도를 초과하면 `gemini-flash-latest` |
 | `TZ` | 시간대. 기본값 `Asia/Seoul` |
 
 **2. 관리 › 설정 › 환경설정 에서도** (화면의 항목 순서대로)
@@ -279,19 +279,26 @@ cd ~ && sudo rm -rf ~/myhome       # .env · compose.yaml (설치 폴더에 둔 
 | 검색 등록 | `GOOGLE_SITE_VERIFICATION` | 구글 Search Console 소유 확인. HTML 태그 방식의 content 값 |
 | 검색 등록 | `NAVER_SITE_VERIFICATION` · `BING_SITE_VERIFICATION` | 네이버 서치어드바이저 · 빙 웹마스터 도구 소유 확인. HTML 태그 방식의 content 값 |
 | 검색 등록 | `INDEXNOW_KEY` | 글을 공개하면 IndexNow 로 빙 · 네이버에 알린다. 8~128자 영숫자(`openssl rand -hex 16`). 앱이 `/<열쇠>.txt` 를 제공한다. https 주소에서만 전송한다. 비우면 알리지 않는다 |
-| 책 찾기 | `BOOK_SOURCES` | 검색 출처의 순서 · 사용 여부. 앞쪽이 우선이며, 비활성화하려면 앞에 `-` (예: `kakao,-calibre,openlibrary`). 비우면 카카오 → 내 서재 → Open Library |
-| 책 찾기 | `KAKAO_REST_API_KEY` | 카카오 책 검색([developers.kakao.com](https://developers.kakao.com) 앱의 REST API 키). 비우면 카카오는 건너뛴다 |
+| 책 찾기 | `BOOK_SOURCES` | 검색 출처의 순서 · 사용 여부. 앞쪽이 우선이며, 비활성화하려면 앞에 `-` (예: `yes24,kakao,-calibre,nlk,openlibrary`). 비우면 카카오 → YES24 → 내 서재 → 국립중앙도서관 → Open Library |
+| 책 찾기 | `KAKAO_REST_API_KEY` | 카카오 책 검색([developers.kakao.com](https://developers.kakao.com) 앱의 REST API 키). 비우면 카카오는 건너뛴다. Daum 검색 API 는 2027-04-02 에 종료될 예정이다 |
+| 책 찾기 | `YES24_API_KEY` | [YES24 Open API](https://developers.yes24.com) 의 키(무료, 계정당 하나). 제목 · ISBN 으로 검색해 표지 · 소개를 가져오고, 결과에 YES24 출처와 상품 링크를 붙인다. 비우면 YES24 는 건너뛴다 |
+| 책 찾기 | `NLK_CERT_KEY` | [국립중앙도서관](https://www.nl.go.kr) ISBN 서지정보 API 의 인증키. 국내 책을 제목 · ISBN 으로 검색한다. 소개 · 표지는 없는 책이 많다. 비우면 국립중앙도서관은 건너뛴다 |
 | 책 찾기 | `CALIBRE_URL` · `CALIBRE_USER` · `CALIBRE_PASSWORD` | 내 [Calibre](https://calibre-ebook.com) 콘텐츠 서버에서도 검색해 소개 · 표지 · ISBN 을 가져온다(원서 포함). 앱 전용 읽기 계정을 권장한다 |
-| AI 사용 | `AI_ENGINES` | 사용할 AI 엔진의 순서 · 사용 여부. 앞쪽이 우선이며, 비활성화하려면 앞에 `-` (예: `openclaw,-gemini`). 비우면 오픈클로 → Gemini. 모두 실패하면 AI 없이 처리 |
+| AI 사용 | `AI_ENGINES` | 사용할 AI 엔진의 순서 · 사용 여부. 앞쪽이 우선이며, 비활성화하려면 앞에 `-` (예: `openclaw,-gemini,claude`). 비우면 오픈클로 → Gemini → Claude → OpenAI. 모두 실패하면 AI 없이 처리 |
+| AI 사용 | `AI_TASK_ENGINES` | 일마다 먼저 사용할 엔진(예: `meeting:claude,polish:claude`). 일은 `meeting`(회의 요약 · 회의록 · 제목) · `polish`(회의 대본 다듬기) · `todo`(할 일 · 메모 분류) · `writing`(글 · 책 · 일기 · 스팸 판정) · `chat`(AI 대화창). 해당 엔진이 실패하면 `AI_ENGINES` 순서의 다음 엔진으로 넘어간다. 비우면 모든 일에 `AI_ENGINES` 순서 |
+| AI 사용 | `LISTEN_ENGINES` | 받아쓰기(회의 녹음 · 일기 · 텔레그램 음성) 엔진의 순서 · 사용 여부(예: `openai,gemini`). 실패하거나 시간을 초과하면 다음 엔진으로 넘어간다. 비우면 Gemini → OpenAI |
 | AI 사용 | `OPENCLAW_URL` · `OPENCLAW_TOKEN` · `OPENCLAW_AGENT` · `OPENCLAW_CHAT_AGENT` | [OpenClaw](https://openclaw.ai) 게이트웨이를 AI 엔진으로 사용. 게이트웨이의 OpenAI 호환 엔드포인트(`gateway.http.endpoints.chatCompletions`)를 활성화해 둔다. 토큰은 게이트웨이 전체 권한을 갖는 키이므로 요약 · 분류에는 도구를 비활성화한 전용 에이전트를 권장한다(비우면 `homepage`). 「+」 창의 AI 대화는 대화창 에이전트를 호출한다(비우면 `main`) |
 | AI 사용 | `GEMINI_API_KEY` | 책 소개 요약과 할 일 · 메모 분류(텔레그램 · 할 일 화면의 날짜 · 시각 인식)에 사용한다. 해당 글이 Gemini 로 전송된다([aistudio.google.com](https://aistudio.google.com) 의 무료 API 키). 비우면 요약은 소개 앞부분을 잘라 사용하고, 분류는 규칙으로 처리 |
+| AI 사용 | `GEMINI_MODEL` | 사용할 Gemini 모델 하나. 비우면 자동(일반 작업은 `gemini-flash-lite-latest` → `gemini-flash-latest`, 받아쓰기는 반대 순서) |
+| AI 사용 | `ANTHROPIC_API_KEY` · `CLAUDE_MODEL` | Claude API 를 글 엔진으로 사용한다(유료, [platform.claude.com](https://platform.claude.com)). 음성 입력은 받지 않아 받아쓰기에는 사용하지 않는다. 모델은 `claude-haiku-5-5`(기본값) · `claude-sonnet-5-5` · `claude-opus-5-5` |
+| AI 사용 | `OPENAI_API_KEY` · `OPENAI_MODEL` · `OPENAI_TRANSCRIBE_MODEL` | OpenAI 를 글 엔진과 받아쓰기 엔진으로 사용한다(유료, [platform.openai.com](https://platform.openai.com)). 글 모델은 `gpt-6-luna`(기본값) · `gpt-6.1-terra` · `gpt-6.2-sol` · `gpt-6.2-astra`. 음성이 OpenAI 로 전송된다. 받아쓰기 모델은 `gpt-transcribe`(기본값, 1분 $0.0045, 용어집을 keywords 로 전달) · `gpt-4o-mini-transcribe`(1분 $0.003, 2027-02-26 종료). 요청당 25MB 까지 |
 | AI 사용 | `DIARY_AI` | 비공개 글(메모 · 일기)을 AI 로 전송할지 여부. `on` 이면 일기 작성 화면의 「그날 메모로 초안」 이 그날 메모를 AI 엔진으로 전송한다. 비우면 꺼짐 |
 | AI 사용 | `AI_ASSISTANT` | `on` 이면 AI 대화창이 남은 할 일 · 7일 일정을 AI 엔진에 전송해 참고하여 답하고, 할 일 · 메모를 추가할 버튼을 제안한다(누를 때만 추가한다). 기본값 꺼짐 |
-| AI 사용 | `MEETING_AI` | `on` 이면 내 공간 › 회의 에서 녹음하며 30초 단위로 Gemini 로 받아쓴다. 참석자 음성이 Google 로 전송된다. 텍스트만 암호화해 저장한다. 기본값 꺼짐 |
+| AI 사용 | `MEETING_AI` | `on` 이면 내 공간 › 회의 에서 녹음하며 30초 단위로 받아쓰기 엔진(Gemini · OpenAI)으로 받아쓴다. 참석자 음성이 해당 회사로 전송된다. 텍스트만 암호화해 저장한다. 기본값 꺼짐 |
 | AI 사용 | `MEETING_WAKE_WORDS` | 회의 중 비서를 호출하는 말(쉼표로 여러 개, 예: `푸딩`). 호출하면 즉시 할 일 · 메모 카드를 표시한다. 비우면 `비서` |
 | AI 사용 | `MEETING_GLOSSARY` | 회의 받아쓰기 용어집(참석자 이름 · 회사 · 프로젝트 · 전문 용어). 받아쓸 때 비슷하게 들리면 이 표기로 적는다. 비우면 사용하지 않음 |
-| AI 사용 | `MEETING_RELISTEN` | `on` 이면 회의가 끝난 뒤 전체 녹음으로 다시 받아써 대본 · 요약 · 회의록을 만든다. 녹음 파일은 암호화해 서버에 남기며, 회의 화면의 「녹음 파일 지우기」 로 삭제한다. 비우면 사용하지 않음 |
-| AI 사용 | `MEETING_POLISH` | `on` 이면 회의가 끝난 뒤 오픈클로가 대본의 잘못 알아들은 말을 바로잡고 나서 요약 · 회의록을 만든다. 오픈클로 연결이 필요하다. 비우면 사용하지 않음 |
+| AI 사용 | `MEETING_RELISTEN` | `on` 이면 회의 녹음 파일을 암호화해 서버에 남긴다. 회의 화면에서 다시 듣고, 필요할 때 「녹음으로 다시 받아쓰기」 버튼으로 전체 녹음을 다시 받아쓴다(자동으로 하지 않음). 「녹음 파일 지우기」 로 삭제한다. 비우면 사용하지 않음 |
+| AI 사용 | `MEETING_POLISH` | `on` 이면 회의가 끝난 뒤 AI 엔진이 대본의 잘못 알아들은 말을 바로잡고 나서 요약 · 회의록을 만든다. 엔진은 `AI_TASK_ENGINES` 의 `polish`, 없으면 `AI_ENGINES` 순서. 비우면 사용하지 않음 |
 | AI 프롬프트 | `PROOF_AI_PROMPT` | 맞춤법 · 문장 교정 프롬프트. `{종류}` · `{글}` 자리가 채워진다. 응답은 `{"edits":[{from,to,why}]}` 형식. 줄바꿈은 `\n`. 비우면 기본값 |
 | AI 프롬프트 | `SPAM_AI_PROMPT` | 새 방명록 · 댓글 스팸 판정 프롬프트. `{자리}` · `{이름}` · `{글}` 자리가 채워진다. 줄바꿈은 `\n`. 비우면 기본값 |
 | AI 프롬프트 | `BOOK_REVIEW_PROMPT` · `BOOK_CATEGORY_PROMPT` | 독서 노트 기반 한 줄 평(`{제목}` · `{지은이}` · `{별점}` · `{노트}`), 소개 기반 분류 제안(`{제목}` · `{지은이}` · `{분류}` · `{소개}`) 프롬프트. 줄바꿈은 `\n`. 비우면 기본값 |
@@ -299,6 +306,7 @@ cd ~ && sudo rm -rf ~/myhome       # .env · compose.yaml (설치 폴더에 둔 
 | AI 프롬프트 | `POST_AI_PROMPT` | 글 요약 · 태그 제안 프롬프트(블로그의 「AI 로 채우기」 · 짧은 글의 「태그 제안」). `{종류}` · `{제목}` · `{태그}` · `{글}` 자리가 채워진다. 줄바꿈은 `\n`. 비우면 기본값 |
 | AI 프롬프트 | `TODO_AI_PROMPT` | 할 일 · 메모 판정 프롬프트(텔레그램 · 할 일 화면 · 떠 있는 창). `{오늘}` · `{지금}` · `{종류}` · `{글}` 자리가 채워진다. 줄바꿈은 `\n`. 비우면 기본값 |
 | AI 프롬프트 | `BOOK_SUMMARY_PROMPT` | 책 소개 요약 프롬프트. `{제목}` · `{지은이}` · `{소개글}` 자리에 해당 책의 정보가 들어간다. 줄바꿈은 `\n`. 비우면 기본값 |
+| 내 서비스 | `LINK_HEALTHCHECK_OVERRIDES` | 내 서비스 링크 상태를 다른 주소로 검사한다. 컨테이너에서 접근할 수 없는 주소(Tailscale Serve 등)에 사용한다. 클릭 주소와 검사 주소의 JSON(예: `{"https://control.example:8443":"http://host.docker.internal:18789/healthz"}`). 화면의 링크와 저장된 주소는 변경하지 않으며, URL 전체가 일치하는 항목만 대체한다. HTTP(S) 주소만 지원하고, 설정이 잘못되면 원래 주소로 검사한다 |
 | 홈페이지 API | `MYHOME_API_TOKEN_SHA256` | 홈페이지 API(`/api/v1/todos` · `memos` · `events` · `drafts` · `meetings`) 토큰의 sha256. 일반적으로 화면에서 발급한다(한 번만 표시). 비우면 API 가 모두 차단된다 |
 | 통계 · 감시 | `UMAMI_WEBSITE_ID` | [umami](https://umami.is/) 방문 통계. 비우면 추적 스크립트가 출력되지 않는다 |
 | 통계 · 감시 | `MONITORING_DASHBOARD` | 관리 › 감시 화면에 삽입할 Grafana 대시보드 경로. 비우면 메뉴에서 제외된다 |
@@ -321,12 +329,24 @@ AI 는 필수가 아니다. 없으면 책 소개는 앞부분을 잘라 저장�
 
 **엔진과 우선순위.** 관리 › 설정 › 환경설정 › **AI 사용** 에서 엔진을 활성화하고 우선순위를 정한다(↑ · ↓).
 위쪽 엔진부터 요청하고 실패하면 다음 엔진으로, 모두 실패하면 AI 없이 처리한다. `.env` 로는
-`AI_ENGINES=openclaw,-gemini`(앞쪽이 우선, `-` 는 비활성화). 현재 연동할 수 있는 엔진은 두 가지다.
+`AI_ENGINES=openclaw,-gemini`(앞쪽이 우선, `-` 는 비활성화). 일마다 먼저 사용할 엔진은 「일마다 쓸 엔진」(`AI_TASK_ENGINES`)에서 따로 고른다. 현재 연동할 수 있는 글 엔진은 네 가지다.
 
 | 엔진 | 필요한 설정 | 비고 |
 | --- | --- | --- |
 | Gemini | API 키(`GEMINI_API_KEY`) | [aistudio.google.com](https://aistudio.google.com) 에서 무료로 발급받는다. 전송한 글을 Google 이 제품 개선에 사용할 수 있다(무료 등급) |
+| Claude | API 키(`ANTHROPIC_API_KEY`) · 모델(`CLAUDE_MODEL`) | [platform.claude.com](https://platform.claude.com) 의 유료 API. 사용한 토큰으로 어림 비용을 내 공간 › AI › 사용량 탭에 표시한다 |
+| OpenAI | API 키(`OPENAI_API_KEY`) · 모델(`OPENAI_MODEL`) | [platform.openai.com](https://platform.openai.com) 의 유료 API(Chat Completions). 받아쓰기도 같은 키를 사용한다 |
 | [OpenClaw](https://openclaw.ai) | 게이트웨이 주소 · 토큰 · 에이전트(`OPENCLAW_URL` · `OPENCLAW_TOKEN` · `OPENCLAW_AGENT`) | 같은 서버의 OpenClaw 게이트웨이에 요청한다. 게이트웨이가 사용하는 모델(구독 등)로 처리된다 |
+
+**받아쓰기 엔진.** 소리를 받는 엔진은 따로 정한다(「받아쓰기 엔진과 차례」, `LISTEN_ENGINES`). Gemini(무료 등급)와
+OpenAI(`gpt-transcribe`, 유료)를 지원하며, 앞쪽 엔진이 실패하거나 시간을 초과하면 다음 엔진으로 넘어간다.
+회의 전체 녹음을 다시 받아쓸 때와 녹음 파일을 올렸을 때는 9분 단위로 나눠 전송하므로 OpenAI 의 요청당 25MB 제한을
+넘지 않는다. 올린 파일(m4a · mp3 …)은 도커 이미지에 포함된 ffmpeg 로 16kHz 1분 조각으로 풀어 암호화해 두고, 회의 화면에서
+다시 듣거나 지울 수 있다. 이미지 밖에서 실행할 때 ffmpeg 가 없으면 파일을 통째로 전송한다(OpenAI 는 25MB 까지).
+
+**연결 확인과 사용량.** 엔진마다 「연결 확인」 버튼이 저장된 키로 모델 목록만 받아 본다(비용 없음).
+내 공간 › AI 의 「📊 사용량」 탭은 달마다(지난 달도 고를 수 있다) 엔진 · 모델 · 일마다 호출 횟수 · 토큰 · 음성 길이 · 어림 비용을 모아 보이고, 아래에 부른 것 하나하나의 상세 목록(100건씩)을 보여 준다(`ai_usage` 테이블,
+요청한 글은 저장하지 않는다). 비용은 표준 가격으로 계산한 추정치이며, Gemini 무료 등급과 OpenClaw 는 $0 으로 계산한다.
 
 **OpenClaw 연동 방법**
 
@@ -340,6 +360,31 @@ AI 는 필수가 아니다. 없으면 책 소개는 앞부분을 잘라 저장�
    `http://host.docker.internal:18789`(compose 가 이 호스트 이름을 설정해 둔다). 방화벽이 있으면
    도커 내부 주소(`172.16.0.0/12`)에서 오는 18789 포트 요청을 허용한다. 인터넷에는 공개하지 않는다
 4. 환경설정 › AI 사용 › 오픈클로 에 주소 · 토큰을 입력한다(토큰은 암호화해 저장한다)
+
+**회의 목록.** 지난 회의마다 제목 · 일시 · 길이 · 녹음 파일 크기와 상태(AI 작업 중 · 실패 · 녹음 중 · 마감) 한 가지,
+요약의 앞부분을 표시한다. 녹음 파일 삭제 같은 작업은 회의 화면에서 한다.
+
+**회의 화면.** 머리에 제목 · 일시 · 길이와 진행 상태(받아쓰는 중 · 요약하는 중 · 회의록 쓰는 중 · 마감)를 한 곳에
+표시하고, 아래 「회의록 · 요약 · 대본 · 녹음」 탭으로 내용을 본다. 탭마다 버튼은 「AI에게 고쳐 달라기」 와
+「다시 만들기」(대본은 「직접 고치기」)로 같다. 자주 쓰지 않는 일(제목 고치기 · 제목 다시 만들기 · 오픈클로에
+맡기기 · 녹음으로 다시 받아쓰기 · 마감 풀기 · 회의 삭제)은 「⋯」 메뉴에 있다.
+
+**회의 마감.** 머리의 「✓ 마감」 을 누르면 대본의 이전 버전(처음 · 다시 받아쓴 것 · 다듬은 것 · 고친 것)을 지우고
+지금 대본 · 요약 · 회의록만 남긴 채 고치는 버튼을 숨긴다. 녹음 파일은 남기며, 「⋯ › 녹음으로 다시 받아쓰기」 를
+누르면 마감이 풀리고 처음처럼 다시 만든다. 「⋯ › 마감 풀기」 로도 풀 수 있다(지운 버전은 돌아오지 않는다).
+
+**AI에게 고쳐 달라기.** 대본 · 요약 · 회의록 탭에서 고칠 내용을 적으면 AI 가 그대로 수정한다. 대본은 비워 두면
+잘못 알아들은 말만 바로잡는다. 적은 지시는 회의별 · 대상별로 암호화해 저장하며(`meeting_requests` 테이블),
+「다시 만들기」 와 대본 다듬기를 실행할 때도 함께 전달한다. 기억한 지시는 같은 창에서 확인하고 지울 수 있다.
+
+**AI 작업은 백그라운드에서.** 요약 · 회의록 · 대본 다듬기 · 녹음으로 다시 받아쓰기 · 제목 · 오픈클로 맡기기는 버튼을
+누르면 작업만 등록하고 바로 돌아온다. 작업 중에는 회의 화면 머리의 상태에 표시하고 끝날 때까지 화면을 새로 읽으며,
+한 회의에서는 한 번에 한 작업만 실행한다(`meetings.job`). 실패하면 그 이유를 회의 화면에 표시하고, 서버가 다시 시작돼
+45분이 지나도 끝나지 않은 작업은 멈춘 것으로 보고 다시 실행할 수 있게 한다.
+
+**참석자 · 용어집.** 회의 화면의 「참석자 · 용어집」 에 적어 두면(암호화해 저장) 받아쓰기 · 대본 다듬기 · 요약 ·
+회의록 · 오픈클로 맡기기에 함께 전달해 이름과 용어를 바르게 적게 한다. 용어는 환경설정의 용어집(`MEETING_GLOSSARY`)에
+더해 사용한다. 이미 만든 요약 · 회의록에는 「다시 만들기」 를 눌러야 반영된다.
 
 **프롬프트.** AI 에 보내는 프롬프트는 환경설정 › **AI 프롬프트** 에서 수정한다(할 일 · 메모 판정,
 책 소개 요약). 비우거나 「처음 값으로」 를 누르면 코드의 기본값을 사용한다.

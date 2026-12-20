@@ -5,6 +5,7 @@ import CodeBlock from "./CodeBlock";
 import Mermaid from "./Mermaid";
 import { mermaidSource } from "@/lib/posts/mermaid-block";
 import remarkGfm from "remark-gfm";
+import remarkTableWidths, { parseTableWidths } from "@/lib/posts/table-widths";
 
 /**
  * DB에 저장된 마크다운 본문을 렌더한다.
@@ -30,7 +31,7 @@ export default function Markdown({ children }: { children: string }) {
       ].join(" ")}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkTableWidths]}
         // detect를 켜면 언어를 안 적은 블록을 멋대로 추측해 엉뚱하게 칠한다.
         // (Caddyfile을 CSS로 인식하는 식) 언어를 적은 블록만 칠한다.
         rehypePlugins={[
@@ -78,20 +79,25 @@ export default function Markdown({ children }: { children: string }) {
               {children}
             </blockquote>
           ),
-          table: ({ children }) => (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-sm">
-                {children}
-              </table>
-            </div>
-          ),
+          table: ({ children, node }) => {
+            const widths = parseTableWidths(node?.properties?.["data-column-widths"]);
+            return (
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="표 (가로 스크롤)">
+                <table className="w-full border-collapse text-sm"
+                  style={widths ? { tableLayout: "fixed", width: widths.reduce((a, b) => a + b, 0), minWidth: "100%", overflowWrap: "anywhere" } : undefined}>
+                  {widths && <colgroup>{widths.map((width, i) => <col key={i} style={{ width }} />)}</colgroup>}
+                  {children}
+                </table>
+              </div>
+            );
+          },
           th: ({ children }) => (
             <th className="border border-border px-3 py-2 text-left font-medium">
               {children}
             </th>
           ),
           td: ({ children }) => (
-            <td className="border border-border px-3 py-2">{children}</td>
+            <td className="border border-border px-3 py-2 align-top">{children}</td>
           ),
           // 코드 블록만 따로 감싼다. 복사 버튼을 붙이기 위해서다.
           //

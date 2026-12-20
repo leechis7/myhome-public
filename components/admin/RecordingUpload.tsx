@@ -6,7 +6,7 @@ import { uploadRecordingAction } from "@/app/admin/ai/meetings/actions";
 import SubmitButton from "@/components/SubmitButton";
 
 /** 녹음 파일 올리기(MYH-271). 올리면 그 회의 화면으로 가서 받아쓰기를 기다린다 */
-export default function RecordingUpload({ disabled }: { disabled: boolean }) {
+export default function RecordingUpload({ disabled, keepAudio }: { disabled: boolean; keepAudio: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -38,7 +38,7 @@ export default function RecordingUpload({ disabled }: { disabled: boolean }) {
       >
         {pending ? "올리는 중…" : "📁 받아쓰기"}
       </SubmitButton>
-      <span className="text-xs text-muted">휴대폰 · 통화 녹음(m4a · mp3 · wav …, 95MB 까지). 소리는 받아쓰고 버립니다.</span>
+      <span className="text-xs text-muted">휴대폰 · 통화 녹음(m4a · mp3 · wav …, 95MB 까지). {keepAudio ? "녹음은 암호화해 남겨 두고 회의 화면에서 듣거나 지울 수 있습니다." : "소리는 받아쓰고 버립니다."}</span>
       {error ? (
         <span role="alert" className="basis-full text-red-600 dark:text-red-400">
           {error}

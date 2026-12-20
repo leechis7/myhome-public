@@ -18,7 +18,7 @@ import path from "node:path";
  * 통째로 다시 들어간다. 그래서 파일은 디스크, DB 에는 "무엇이 어디 있다"
  * 만 둔다.
  *
- * **대신 백업이 두 갈래가 된다.** infra/backup.sh 가 pg_dump 와 이
+ * **대신 백업이 두 갈래가 된다.** 주간 백업(~/bin/backup-all.sh)이 pg_dump 와 이
  * 디렉터리를 함께 담는다. 컨테이너 안에 두면 배포마다 날아가므로
  * compose 에서 볼륨으로 붙인다.
  */

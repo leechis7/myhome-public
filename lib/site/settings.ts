@@ -4,7 +4,15 @@ import { inArray } from "drizzle-orm";
 import { getDb, settings } from "@/lib/db";
 import { decryptText, encryptText, hasSecretKey } from "@/lib/security/secret-crypto";
 import { aiAccess, type AiAccess } from "@/lib/ai";
-import { readEngines } from "@/lib/ai/engines";
+import {
+  modelOf,
+  putFirst,
+  readEngines,
+  readListenEngines,
+  readTaskEngines,
+  type AiTask,
+} from "@/lib/ai/engines";
+import type { ListenAccess } from "@/lib/ai/listen";
 import { isOn } from "@/lib/my-space/diary-ai";
 
 /**
@@ -47,10 +55,26 @@ export const SETTINGS = {
   /** 책 찾기 출처의 차례 · 사용: kakao,-calibre,openlibrary (앞이 먼저, - 는 끔) */
   bookSources: { env: "BOOK_SOURCES", kind: "list" },
   kakaoRestKey: { env: "KAKAO_REST_API_KEY", kind: "secret" },
+  /** YES24 Open API 키(MYH-296) */
+  yes24ApiKey: { env: "YES24_API_KEY", kind: "secret" },
+  /** 국립중앙도서관 ISBN 서지정보 API 의 인증키(MYH-296) */
+  nlkCertKey: { env: "NLK_CERT_KEY", kind: "secret" },
   calibreUrl: { env: "CALIBRE_URL", kind: "text" },
   calibreUser: { env: "CALIBRE_USER", kind: "text" },
   calibrePassword: { env: "CALIBRE_PASSWORD", kind: "secret" },
   geminiApiKey: { env: "GEMINI_API_KEY", kind: "secret" },
+  // Gemini 모델 하나(MYH-289 에 화면으로). 비우면 자동(flash-lite → flash)
+  geminiModel: { env: "GEMINI_MODEL", kind: "text" },
+  // Claude · OpenAI 키와 모델(MYH-289). OpenAI 는 글 모델과 받아쓰기 모델이 따로
+  anthropicApiKey: { env: "ANTHROPIC_API_KEY", kind: "secret" },
+  claudeModel: { env: "CLAUDE_MODEL", kind: "text" },
+  openaiApiKey: { env: "OPENAI_API_KEY", kind: "secret" },
+  openaiModel: { env: "OPENAI_MODEL", kind: "text" },
+  openaiListenModel: { env: "OPENAI_TRANSCRIBE_MODEL", kind: "text" },
+  // 받아쓰기 엔진의 차례(MYH-289). gemini,openai 꼴, - 는 끔
+  listenEngines: { env: "LISTEN_ENGINES", kind: "list" },
+  // 일마다 먼저 쓸 엔진(MYH-289). meeting:claude,polish:claude 꼴
+  aiTaskEngines: { env: "AI_TASK_ENGINES", kind: "list" },
   /**
    * 홈페이지 API 토큰의 sha256(MYH-247). 토큰 자체는 두지 않는다 - 환경설정에서
    * 만들 때 한 번만 보여 준다. .env 에도 토큰이 아니라 sha256 을 적는다
@@ -296,22 +320,57 @@ export async function diaryAiOn() {
  * 값(오픈클로는 주소 · 토큰, Gemini 는 키)이 있는 것만. 하나도 없으면 null.
  * chat 이면 오픈클로는 대화창 에이전트(처음 값 main, MYH-248)를 부른다.
  */
-export async function siteAi({ chat = false }: { chat?: boolean } = {}): Promise<AiAccess | null> {
+export async function siteAi({
+  chat = false,
+  task,
+}: { chat?: boolean; task?: AiTask } = {}): Promise<AiAccess | null> {
   const c = await siteConfig();
   const list: AiAccess = [];
+  const gemini = modelOf("geminiModel", c.geminiModel);
+  const picked = task ? readTaskEngines(c.aiTaskEngines)[task] : undefined;
   for (const { engine, on } of readEngines(c.aiEngines)) {
-    if (!on) continue;
+    // 일마다 고른 엔진(MYH-289)은 차례에서 꺼 두었어도 그 일에는 쓴다
+    if (!on && picked !== engine) continue;
     if (engine === "openclaw" && c.openclawUrl && c.openclawToken) {
       list.push({
         engine,
         url: c.openclawUrl,
         token: c.openclawToken,
         agent: chat ? c.openclawChatAgent || "main" : c.openclawAgent || "homepage",
+        task,
       });
     }
-    if (engine === "gemini" && c.geminiApiKey) list.push({ engine, key: c.geminiApiKey });
+    if (engine === "gemini" && c.geminiApiKey) {
+      list.push({ engine, key: c.geminiApiKey, task, ...(gemini ? { models: [gemini] } : {}) });
+    }
+    if (engine === "openai" && c.openaiApiKey) {
+      list.push({ engine, key: c.openaiApiKey, model: modelOf("openaiModel", c.openaiModel), task });
+    }
+    if (engine === "claude" && c.anthropicApiKey) {
+      list.push({ engine, key: c.anthropicApiKey, model: modelOf("claudeModel", c.claudeModel), task });
+    }
   }
-  return aiAccess(list);
+  return aiAccess(putFirst(list, picked));
+}
+
+/**
+ * 받아쓰기 엔진들(MYH-289). 환경설정 › AI 사용 › 받아쓰기 엔진 의 차례대로, 켠 것
+ * 가운데 키가 있는 것만. 하나도 없으면 null
+ */
+export async function siteListen(): Promise<ListenAccess[] | null> {
+  const c = await siteConfig();
+  const list: ListenAccess[] = [];
+  const gemini = modelOf("geminiModel", c.geminiModel);
+  for (const { engine, on } of readListenEngines(c.listenEngines)) {
+    if (!on) continue;
+    if (engine === "gemini" && c.geminiApiKey) {
+      list.push({ engine, key: c.geminiApiKey, ...(gemini ? { models: [gemini] } : {}) });
+    }
+    if (engine === "openai" && c.openaiApiKey) {
+      list.push({ engine, key: c.openaiApiKey, model: modelOf("openaiListenModel", c.openaiListenModel) });
+    }
+  }
+  return list.length > 0 ? list : null;
 }
 
 /** 회의가 끝나면 오픈클로가 대본을 다듬나(MYH-287) */
@@ -334,7 +393,10 @@ export async function meetingAiOn() {
   return isOn((await siteConfig()).meetingAi);
 }
 
-/** 회의가 끝나면 전체 녹음으로 다시 받아쓰나(MYH-287) */
-export async function meetingRelistenOn() {
+/**
+ * 회의 녹음 파일을 남기나(MYH-287). 남긴 녹음은 회의 화면에서 듣고, 「녹음으로 다시 받아쓰기」
+ * 로 필요할 때만 다시 받아쓴다 - 끝날 때 저절로 하지 않는다(MYH-294). 설정 이름은 예전 그대로
+ */
+export async function meetingKeepAudioOn() {
   return isOn((await siteConfig()).meetingRelisten);
 }

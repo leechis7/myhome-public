@@ -17,7 +17,7 @@ export async function readNewTodo(
   if (picked.startOn || picked.dueOn || picked.startTime || picked.endTime) {
     return { title: text, ...picked };
   }
-  const ai = await siteAi();
+  const ai = await siteAi({ task: "todo" });
   const template = (await todoAiPrompt()) ?? undefined;
   const read = await classify(text, todayInSeoul(), "todo", ai, seoulTime(), template);
   if (read.kind !== "todo") return { title: text, ...picked };

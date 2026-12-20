@@ -4,6 +4,7 @@ import {
   check,
   customType,
   date,
+  doublePrecision,
   foreignKey,
   index,
   integer,
@@ -975,12 +976,28 @@ export const meetings = pgTable(
     handoff: text("handoff"),
     /** 암호문. 대본으로 AI 가 쓴 회의록(MYH-287) - 일시 · 참석자 · 안건 · 논의 · 결정 · 할 일 */
     minutes: text("minutes"),
-    /** 끝난 뒤 전체 녹음으로 다시 받아쓰는 중(MYH-287). 그동안 화면은 기다리라고 보인다 */
-    relistening: boolean("relistening").notNull().default(false),
+    /**
+     * 뒤에서 하는 AI 일(MYH-294) - relisten · wrapup · file · polish · summary · minutes · title ·
+     * handoff · refine-*. 하는 동안 화면은 기다리라고 보이고 다른 AI 일은 받지 않는다
+     */
+    job: text("job"),
+    /** 그 일을 시작한 때. 오래되면(서버가 다시 떴다) 멈춘 것으로 본다 */
+    jobAt: timestamp("job_at", { withTimezone: true }),
+    /** 마지막 AI 일이 실패한 까닭. 다음 일을 시작하면 지운다 */
+    jobError: text("job_error"),
+    /** 암호문. 참석자(MYH-294) - 요약 · 회의록 · 대본 다듬기에 넘긴다 */
+    participants: text("participants"),
+    /** 암호문. 이 회의의 용어집(MYH-294) - 환경설정의 용어집에 더해 받아쓰기 · 다듬기에 넘긴다 */
+    glossary: text("glossary"),
     /** live: 화면에서 녹음 · file: 올린 녹음 파일(MYH-271) */
     source: text("source").notNull().default("live"),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     endedAt: timestamp("ended_at", { withTimezone: true }),
+    /**
+     * 마감한 때(MYH-294). 마감하면 대본의 지난 단계를 지우고 고치는 버튼을 숨긴다. 녹음
+     * 파일은 남기고, 녹음으로 다시 받아쓰면 마감이 풀린다
+     */
+    closedAt: timestamp("closed_at", { withTimezone: true }),
   },
   (t) => [index("meetings_started_idx").on(t.startedAt.desc())],
 );
@@ -1019,6 +1036,47 @@ export const meetingTranscripts = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("meeting_transcripts_kind_key").on(t.meetingId, t.kind)],
+);
+
+/**
+ * 회의를 다듬어 달라고 한 요청(MYH-293). 대본 · 요약 · 회의록마다 사람이 적은 요청을 기억해
+ * 두고, AI 가 그것을 다시 만들 때도 읽어 지킨다. 요청 글은 암호화한다
+ */
+export const meetingRequests = pgTable(
+  "meeting_requests",
+  {
+    id: serial("id").primaryKey(),
+    meetingId: integer("meeting_id")
+      .notNull()
+      .references(() => meetings.id, { onDelete: "cascade" }),
+    /** transcript · summary · minutes */
+    target: text("target").notNull(),
+    /** 암호문 */
+    prompt: text("prompt").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("meeting_requests_meeting_idx").on(t.meetingId, t.target)],
+);
+
+/**
+ * AI 를 부른 기록(MYH-289). 엔진 · 모델 · 일마다 토큰 · 소리 길이와 어림 비용(달러,
+ * lib/ai/prices.ts). 내 공간 › AI › 사용량 탭이 모아 보인다. 보낸 글은
+ * 남기지 않는다
+ */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: serial("id").primaryKey(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    engine: text("engine").notNull(),
+    model: text("model").notNull(),
+    task: text("task").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    seconds: doublePrecision("seconds").notNull().default(0),
+    costUsd: doublePrecision("cost_usd").notNull().default(0),
+  },
+  (t) => [index("ai_usage_at_idx").on(t.at)],
 );
 
 export type Profile = typeof profile.$inferSelect;

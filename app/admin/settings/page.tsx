@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Container from "@/components/Container";
 import AiEngineSettings from "@/components/admin/settings/AiEngineSettings";
+import KeyTestButton from "@/components/admin/settings/KeyTestButton";
+import ListenEngineSettings from "@/components/admin/settings/ListenEngineSettings";
+import TaskEngineSettings from "@/components/admin/settings/TaskEngineSettings";
 import ApiSettings from "@/components/admin/settings/ApiSettings";
 import BookSourceSettings from "@/components/admin/settings/BookSourceSettings";
 import SummaryPromptSettings from "@/components/admin/settings/SummaryPromptSettings";
@@ -118,11 +121,11 @@ export default async function AdminIntegrationsPage({
           </Integration>
         ) : null}
 
-        {/* 책 찾기(MYH-226): 출처의 차례 · 사용, 카카오 키, 내 Calibre 서재 */}
+        {/* 책 찾기(MYH-226): 출처의 차례 · 사용, 카카오 · YES24 · 국립중앙도서관 키(MYH-296), 내 Calibre 서재 */}
         <Integration id="book-search" title="책 찾기">
           <BookSourceSettings notice={outNotice("book-search")} />
           <div id="kakao" className="scroll-mt-24">
-            <h4 className="mb-2 text-sm font-medium">카카오</h4>
+            <h4 className="mb-2 text-base font-semibold">카카오</h4>
             <ConfigFields
               names={["kakaoRestKey"]}
               anchor="kakao"
@@ -130,8 +133,26 @@ export default async function AdminIntegrationsPage({
               notice={outNotice("kakao")}
             />
           </div>
+          <div id="yes24" className="scroll-mt-24">
+            <h4 className="mb-2 text-base font-semibold">YES24</h4>
+            <ConfigFields
+              names={["yes24ApiKey"]}
+              anchor="yes24"
+              label="YES24 키"
+              notice={outNotice("yes24")}
+            />
+          </div>
+          <div id="nlk" className="scroll-mt-24">
+            <h4 className="mb-2 text-base font-semibold">국립중앙도서관</h4>
+            <ConfigFields
+              names={["nlkCertKey"]}
+              anchor="nlk"
+              label="국립중앙도서관 키"
+              notice={outNotice("nlk")}
+            />
+          </div>
           <div id="calibre" className="scroll-mt-24">
-            <h4 className="mb-2 text-sm font-medium">내 서재 (Calibre)</h4>
+            <h4 className="mb-2 text-base font-semibold">내 서재 (Calibre)</h4>
             <ConfigFields
               names={["calibreUrl", "calibreUser", "calibrePassword"]}
               anchor="calibre"
@@ -141,30 +162,57 @@ export default async function AdminIntegrationsPage({
           </div>
         </Integration>
 
-        {/* AI 엔진(MYH-246): 쓰는 엔진의 차례 · 사용, 엔진마다 접속 값 */}
+        {/* AI 엔진(MYH-246, MYH-289). 엔진 연결 → 글 엔진 차례 → 일마다 엔진 → 받아쓰기 엔진 →
+            엔진을 쓰는 기능(회의 · 비서 · 일기) 차례. 사용량은 내 공간 › AI › 사용량 탭(MYH-295) */}
         <Integration id="ai" title="AI 사용">
-          <AiEngineSettings notice={outNotice("ai")} />
           <div id="openclaw" className="scroll-mt-24">
-            <h4 className="mb-2 text-sm font-medium">오픈클로</h4>
+            <h4 className="mb-2 text-base font-semibold">오픈클로</h4>
             <ConfigFields
               names={["openclawUrl", "openclawToken", "openclawAgent", "openclawChatAgent"]}
               anchor="openclaw"
               label="오픈클로"
               notice={outNotice("openclaw")}
             />
+            <KeyTestButton engine="openclaw" label="오픈클로" />
           </div>
           <div id="gemini" className="scroll-mt-24">
-            <h4 className="mb-2 text-sm font-medium">Gemini</h4>
+            <h4 className="mb-2 text-base font-semibold">Gemini</h4>
             <ConfigFields
-              names={["geminiApiKey"]}
+              names={["geminiApiKey", "geminiModel"]}
               anchor="gemini"
               label="Gemini"
               notice={outNotice("gemini")}
             />
+            <KeyTestButton engine="gemini" label="Gemini" />
           </div>
-          <DiaryAiSettings notice={outNotice("diary-ai")} />
-          <AssistantSettings notice={outNotice("ai-assistant")} />
+          <div id="claude" className="scroll-mt-24">
+            <h4 className="mb-2 text-base font-semibold">Claude</h4>
+            <ConfigFields
+              names={["anthropicApiKey", "claudeModel"]}
+              anchor="claude"
+              label="Claude"
+              notice={outNotice("claude")}
+            />
+            <KeyTestButton engine="claude" label="Claude" />
+          </div>
+          <div id="openai" className="scroll-mt-24">
+            <h4 className="mb-2 text-base font-semibold">OpenAI</h4>
+            <ConfigFields
+              names={["openaiApiKey", "openaiModel", "openaiListenModel"]}
+              anchor="openai"
+              label="OpenAI"
+              notice={outNotice("openai")}
+            />
+            <KeyTestButton engine="openai" label="OpenAI" />
+          </div>
+          <AiEngineSettings notice={outNotice("ai")} />
+          <TaskEngineSettings notice={outNotice("tasks")} />
+          <div id="listen" className="scroll-mt-24">
+            <ListenEngineSettings notice={outNotice("listen")} />
+          </div>
           <MeetingAiSettings notice={outNotice("meeting-ai")} />
+          <AssistantSettings notice={outNotice("ai-assistant")} />
+          <DiaryAiSettings notice={outNotice("diary-ai")} />
         </Integration>
 
         {/* AI 엔진에게 보내는 글들. 엔진은 위 「AI 사용」 칸에 */}
@@ -222,7 +270,7 @@ function Integration({
       {/* 항목이 많아 화면이 길다. 접어 두고, #주소로 오면(저장 뒤 포함) 편다 */}
       <details className="group">
         <summary className="flex cursor-pointer items-center justify-between gap-2 p-5">
-          <h3 id={`${id}-heading`} className="text-base font-semibold">
+          <h3 id={`${id}-heading`} className="text-lg font-semibold">
             {title}
           </h3>
           <span aria-hidden className="text-muted transition-transform group-open:rotate-180">

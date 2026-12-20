@@ -43,6 +43,10 @@ COPY --from=builder --chown=node:node /app/scripts/migrate.mjs ./scripts/migrate
 # postgres.js 는 의존성이 없어 폴더 하나로 끝난다.
 COPY --from=deps --chown=node:node /app/node_modules/postgres ./node_modules/postgres
 
+# 올린 녹음 파일(m4a · mp3 …)을 16kHz 조각으로 푸는 데 쓴다(MYH-289). 조각으로 나눠야
+# OpenAI 받아쓰기의 25MB 제한에 걸리지 않고, 회의 화면에서 다시 들을 수 있다
+RUN apk add --no-cache ffmpeg
+
 # 올린 파일 자리. 이름 붙은 볼륨(compose.yaml)은 처음 붙을 때 이 디렉터리의
 # 주인을 이어받는다 - 없으면 root 것이 되어 앱(node)이 쓰지 못한다(MYH-173)
 RUN mkdir -p /app/storage/uploads /app/storage/secrets \

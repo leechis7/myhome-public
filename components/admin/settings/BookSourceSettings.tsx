@@ -1,5 +1,5 @@
 import { saveBookSourcesAction } from "@/app/admin/settings/actions";
-import { bookSources, calibreAccess, kakaoKey } from "@/lib/books/lookup-key";
+import { bookSources, lookupAccess, readySources } from "@/lib/books/lookup-key";
 import { BOOK_SOURCES } from "@/lib/books/sources";
 import { envSetting } from "@/lib/site/settings";
 import SubmitButton from "@/components/SubmitButton";
@@ -13,11 +13,11 @@ const small =
  * 출처 목록은 lib/books/sources.ts 하나에서 온다 - 새 출처가 생기면 저절로 나온다.
  */
 export default async function BookSourceSettings({ notice }: { notice?: string }) {
-  const [list, key, calibre] = await Promise.all([bookSources(), kakaoKey(), calibreAccess()]);
-  const ready = { kakao: Boolean(key), calibre: Boolean(calibre), openlibrary: true };
+  const [list, access] = await Promise.all([bookSources(), lookupAccess()]);
+  const ready = readySources(access);
   return (
     <div>
-      <h4 className="text-sm font-medium">찾는 곳과 차례</h4>
+      <h4 className="text-base font-semibold">찾는 곳과 차례</h4>
       <p className="mt-1 text-xs text-muted">
         위에 있는 곳부터 찾아 그 차례로 보입니다. 같은 ISBN 은 한 줄로 합치고 위의 것을
         남깁니다.

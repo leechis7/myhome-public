@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkLink, checkLinks, hostOf } from "@/lib/my-space/links";
 import type { Link } from "@/lib/db";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 function link(id: number, url: string): Link {
   return {
@@ -34,6 +37,32 @@ describe("hostOf", () => {
 });
 
 describe("checkLink", () => {
+  it("명시한 서비스만 내부 검사 주소를 사용하고 5xx도 그대로 반영한다", async () => {
+    vi.stubEnv("LINK_HEALTHCHECK_OVERRIDES", JSON.stringify({
+      "https://control.example:8443": "http://host.docker.internal:18789/healthz",
+    }));
+    const fetchMock = vi.fn().mockResolvedValue({ status: 503 });
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await checkLink("https://control.example:8443/")).toBe("오류 응답");
+    expect(fetchMock.mock.calls[0][0]).toBe("http://host.docker.internal:18789/healthz");
+    await checkLink("https://control.example:8443/other");
+    expect(fetchMock.mock.calls[1][0]).toBe("https://control.example:8443/other");
+  });
+
+  it.each([
+    "invalid json",
+    "null",
+    "[]",
+    JSON.stringify({ "https://a.example": "file:///etc/passwd" }),
+    JSON.stringify({ "https://a.example": "http://user:password@host/" }),
+  ])("잘못된 검사 주소 설정이면 원래 주소를 검사한다: %s", async (config) => {
+    vi.stubEnv("LINK_HEALTHCHECK_OVERRIDES", config);
+    const fetchMock = vi.fn().mockResolvedValue({ status: 200 });
+    vi.stubGlobal("fetch", fetchMock);
+    await checkLink("https://a.example");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://a.example");
+  });
+
   it("200 이면 살아 있음", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ status: 200 }));
     expect(await checkLink("https://a.example")).toBe("살아 있음");

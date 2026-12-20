@@ -1,4 +1,5 @@
 import { chatGemini, LISTEN_MODELS } from "@/lib/ai/gemini";
+import type { Usage } from "@/lib/ai/prices";
 
 /**
  * 회의 녹음 조각을 받아쓴다(MYH-265). Gemini 가 소리를 받는다(inline_data). 오픈클로
@@ -28,12 +29,13 @@ export async function transcribeAudio(
   audio: { type: string; data: string },
   key: string,
   context: { before?: string; glossary?: string } = {},
+  { models = LISTEN_MODELS, onUsage }: { models?: readonly string[]; onUsage?: (u: Usage) => void } = {},
 ) {
   const text = await chatGemini(
     [{ role: "user", content: listenPrompt(context), images: [audio] }],
     key,
     // 모델마다 25초 - 붐벼 답이 없으면 다음 모델로 넘어가 30초 조각 안에 끝낸다(MYH-287)
-    { timeoutMs: 25_000, temperature: 0, models: LISTEN_MODELS },
+    { timeoutMs: 25_000, temperature: 0, models, onUsage },
   );
   return text.trim();
 }

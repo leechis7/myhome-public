@@ -8,10 +8,11 @@ const TABS = [
   { href: "/admin/ai", label: "💬 대화", exact: true },
   { href: "/admin/ai/meetings", label: "🎙 회의" },
   { href: "/admin/ai/voice", label: "🔊 음성" },
+  { href: "/admin/ai/usage", label: "📊 사용량" },
   { href: "/admin/settings#ai", label: "⚙ 설정" },
 ];
 
-/** AI 화면(MYH-274)의 탭: 대화 · 회의 · 음성 · 설정 */
+/** AI 화면(MYH-274)의 탭: 대화 · 회의 · 음성 · 사용량(MYH-295) · 설정 */
 export default function AiTabs() {
   const path = usePathname();
   return (

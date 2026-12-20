@@ -4,7 +4,11 @@ import {
   commandPrompt,
   handoffPrompt,
   meetingPrompt,
+  minutesPrompt,
+  notesBlock,
   readWakeWords,
+  refinePrompt,
+  requestsBlock,
   splitMeetingTitle,
   titlePrompt,
 } from "@/lib/ai/meeting-summary";
@@ -126,5 +130,67 @@ describe("회의록 · 받아쓰기 지시 (MYH-287)", () => {
     expect(p).toContain("끝말");
     // 앞 조각은 끝만 넘긴다
     expect(p.length).toBeLessThan(1000);
+  });
+});
+
+describe("다듬기 요청 (MYH-293)", () => {
+  it("요청이 없으면 프롬프트가 그대로다", () => {
+    expect(requestsBlock([])).toBe("");
+    expect(requestsBlock([" ", ""])).toBe("");
+    expect(meetingPrompt("x", "d", "t")).not.toContain("사람이 아래처럼 요청했다");
+  });
+
+  it("기억한 요청을 요약 · 회의록 프롬프트에 차례대로 넣는다", () => {
+    const asked = ["참석자는 가 · 나 · 다", "결정에\n금액을 넣어 줘"];
+    const summary = meetingPrompt("대본글", "d", "t", asked);
+    expect(summary).toContain("1. 참석자는 가 · 나 · 다\n2. 결정에 금액을 넣어 줘");
+    expect(summary.indexOf("2. 결정에")).toBeLessThan(summary.indexOf("대본:"));
+    expect(summary.endsWith("대본글")).toBe(true);
+    const minutes = minutesPrompt("대본글", { when: "2026-12-01 10:00", title: "t", requests: asked });
+    expect(minutes).toContain("1. 참석자는 가 · 나 · 다");
+    expect(minutesPrompt("대본글", { when: "w", title: "t" })).not.toContain("사람이 아래처럼 요청했다");
+  });
+
+  it("다듬기는 지금 글 · 이번 요청 · 전에 한 요청 · 대본을 넘긴다", () => {
+    const p = refinePrompt("summary", "## 요약\n지금 요약", "대본글", {
+      request: "더 짧게",
+      earlier: ["이름은 한글로"],
+      when: "2026-12-01",
+      title: "주간 회의",
+    });
+    expect(p).toContain("이번 요청:\n더 짧게");
+    expect(p).toContain("전에 한 요청");
+    expect(p).toContain("1. 이름은 한글로");
+    expect(p).toContain("지금 요약:\n## 요약\n지금 요약");
+    expect(p).toContain("「# 제목」 줄은 쓰지 않는다");
+    expect(p.endsWith("대본글")).toBe(true);
+    const m = refinePrompt("minutes", "회의록글", "대본글", { request: "r", when: "w", title: "t" });
+    expect(m).toContain("지금 회의록:\n회의록글");
+    expect(m).not.toContain("전에 한 요청");
+    expect(m).not.toContain("myhome 블록");
+  });
+});
+
+describe("참석자 · 용어집 (MYH-294)", () => {
+  it("없으면 아무것도 붙이지 않는다", () => {
+    expect(notesBlock()).toBe("");
+    expect(notesBlock({ participants: " ", glossary: "" })).toBe("");
+  });
+
+  it("요약 · 회의록 · 다듬기 · 오픈클로 프롬프트에 붙인다", () => {
+    const notes = { participants: "김철수 부장,\n이영희", glossary: "레이지오라" };
+    expect(notesBlock(notes)).toContain("참석자: 김철수 부장, 이영희");
+    expect(meetingPrompt("대본", "d", "t", [], notes)).toContain("용어: 레이지오라");
+    const minutes = minutesPrompt("대본", { when: "w", title: "t", ...notes });
+    expect(minutes).toContain("사람이 적어 둔 참석자(아래)를 쓴다");
+    expect(minutes).toContain("참석자: 김철수 부장, 이영희");
+    expect(refinePrompt("minutes", "지금", "대본", { request: "r", when: "w", title: "t", ...notes })).toContain(
+      "용어: 레이지오라",
+    );
+    expect(handoffPrompt("대본", null, "d", "t", notes)).toContain("참석자: 김철수 부장, 이영희");
+  });
+
+  it("참석자를 모르면 회의록은 대본에서 찾게 한다", () => {
+    expect(minutesPrompt("대본", { when: "w", title: "t" })).toContain("대본에서 확인되지 않음");
   });
 });

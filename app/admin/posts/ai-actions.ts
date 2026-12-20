@@ -31,7 +31,7 @@ export async function suggestPostMetaAction(input: {
   const kind = input.kind === "note" ? "note" : "post";
   const content = String(input.content ?? "").trim();
   if (content.length < 20) return { error: "본문을 조금 더 쓴 뒤에 해 주세요." };
-  const access = await siteAi();
+  const access = await siteAi({ task: "writing" });
   if (!access) return { error: "쓸 AI 엔진이 없습니다. 환경설정 › AI 사용 에서 켜 주세요." };
   const [template, known] = await Promise.all([
     postAiPrompt(),
@@ -63,7 +63,7 @@ export async function proofreadAction(input: {
   await requireAdmin();
   const content = String(input.content ?? "");
   if (content.trim().length < 10) return { error: "본문을 조금 더 쓴 뒤에 해 주세요." };
-  const access = await siteAi();
+  const access = await siteAi({ task: "writing" });
   if (!access) return { error: "쓸 AI 엔진이 없습니다. 환경설정 › AI 사용 에서 켜 주세요." };
   const prompt = renderProofPrompt((await promptSetting("proofAiPrompt")) ?? DEFAULT_PROOF_PROMPT, {
     kind: input.kind === "note" ? "note" : "post",
