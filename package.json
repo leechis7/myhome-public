@@ -40,7 +40,7 @@
     "@tiptap/react": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",
     "@toast-ui/editor": "^3.2.2",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "drizzle-orm": "^0.45.2",
     "ical.js": "^2.2.1",
     "iron-session": "^9.0.1",
