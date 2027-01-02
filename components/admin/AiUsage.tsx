@@ -1,7 +1,7 @@
 import Link from "next/link";
 import UsageMonthSelect from "@/components/admin/UsageMonthSelect";
 import { AI_ENGINES, AI_TASKS, ENGINE_NAMES, isAiTask, TASK_NAMES } from "@/lib/ai/engines";
-import { formatUsd } from "@/lib/ai/prices";
+import { formatUsd, hasPrice } from "@/lib/ai/prices";
 import { USAGE_PAGE, usageCalls, usageMonths, usageOfMonth } from "@/lib/ai/usage";
 import { monthLabel, monthOf } from "@/lib/ai/usage-month";
 
@@ -51,6 +51,11 @@ const td = "px-3 py-1.5";
  * AI 사용량(MYH-289 · MYH-295). 달을 골라(기록이 있는 모든 달) 엔진 · 모델 · 일마다 모은 표와,
  * 부른 것 하나하나의 상세 목록(100줄씩)을 보인다. 비용은 lib/ai/prices.ts 의 표준 가격으로 센 어림이다
  */
+/** 단가를 모르는 모델(MYH-300)은 $0 이 아니라 「비용 추정 불가」 */
+function cost(r: { engine: string; model: string; costUsd: number }) {
+  return hasPrice(r.engine, r.model) ? formatUsd(r.costUsd) : "비용 추정 불가";
+}
+
 export default async function AiUsage({ month: asked, page = 1 }: { month?: string | null; page?: number }) {
   const thisMonth = monthOf(new Date());
   const month = asked ?? thisMonth;
@@ -125,7 +130,7 @@ export default async function AiUsage({ month: asked, page = 1 }: { month?: stri
                   <td className={`${td} text-right tabular-nums`}>{num.format(r.calls)}</td>
                   <td className={`${td} text-right tabular-nums`}>{tokens(r.inputTokens, r.outputTokens)}</td>
                   <td className={`${td} text-right tabular-nums`}>{minutes(r.seconds)}</td>
-                  <td className={`${td} text-right tabular-nums`}>{formatUsd(r.costUsd)}</td>
+                  <td className={`${td} text-right tabular-nums`}>{cost(r)}</td>
                 </tr>
               ))}
             </tbody>
@@ -136,7 +141,12 @@ export default async function AiUsage({ month: asked, page = 1 }: { month?: stri
                 </td>
                 <td className={`${td} text-right tabular-nums`}>{num.format(count)}</td>
                 <td className={td} colSpan={2} />
-                <td className={`${td} text-right tabular-nums`}>{formatUsd(total)}</td>
+                <td className={`${td} text-right tabular-nums`}>
+                  {formatUsd(total)}
+                  {rows.some((r) => !hasPrice(r.engine, r.model)) ? (
+                    <span className="block text-xs font-normal text-muted">추정 불가 제외</span>
+                  ) : null}
+                </td>
               </tr>
             </tfoot>
           </table>
@@ -174,7 +184,7 @@ export default async function AiUsage({ month: asked, page = 1 }: { month?: stri
                     <td className={td}>{taskLabel(c.task)}</td>
                     <td className={`${td} text-right tabular-nums`}>{tokens(c.inputTokens, c.outputTokens)}</td>
                     <td className={`${td} text-right tabular-nums`}>{minutes(c.seconds)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{formatUsd(c.costUsd)}</td>
+                    <td className={`${td} text-right tabular-nums`}>{cost(c)}</td>
                   </tr>
                 ))}
               </tbody>

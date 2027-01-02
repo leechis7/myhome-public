@@ -9,6 +9,7 @@ import { isBookSource, moveSource, readSources, writeSources } from "@/lib/books
 import { isKakaoKey, isNlkKey, isYes24Key } from "@/lib/books/lookup-key";
 import { DEFAULT_SUMMARY_PROMPT } from "@/lib/books/summary";
 import { hashToken, newToken } from "@/lib/api/auth";
+import { revokeGrant } from "@/lib/oauth/store";
 import {
   isAiEngine,
   isListenEngine,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/ai/engines";
 import { errorOf, testClaudeKey } from "@/lib/ai/claude";
 import { testOpenAiKey } from "@/lib/ai/openai";
+import { refreshModelCatalog } from "@/lib/ai/model-catalog-store";
 import { DEFAULT_TODO_PROMPT } from "@/lib/telegram/classify";
 import { DEFAULT_POST_PROMPT } from "@/lib/posts/ai-meta";
 import { DEFAULT_DIARY_PROMPT } from "@/lib/my-space/diary-ai";
@@ -214,6 +216,13 @@ export async function saveTaskEnginesAction(formData: FormData) {
 
 export type KeyTest = { ok: boolean; message: string };
 
+/** 연결이 되면 모델 칸의 목록도 새로 받는다(MYH-300). 화면의 모델 칸이 새 목록을 보이게 */
+async function renewList(engine: "claude" | "openai") {
+  const r = await refreshModelCatalog({ force: true, only: engine });
+  revalidatePath("/admin/settings");
+  return r[engine] === "ok" ? " · 모델 목록을 새로 받았습니다" : " · 모델 목록은 지난 것을 씁니다";
+}
+
 /**
  * 키 연결 확인(MYH-289). 저장된 키로 모델 목록만 받아 본다 - 돈이 들지 않는다.
  * 키 값은 돌려주지 않는다
@@ -255,7 +264,7 @@ export async function testAiKeyAction(engine: string): Promise<KeyTest> {
       const picked = modelOf("claudeModel", c.claudeModel);
       return {
         ok: true,
-        message: `연결됨 · 모델 ${r.models.length}개${r.models.includes(picked) ? ` · ${picked} 사용 가능` : ` · 고른 모델 ${picked} 는 목록에 없습니다`}`,
+        message: `연결됨 · 모델 ${r.models.length}개${r.models.includes(picked) ? ` · ${picked} 사용 가능` : ` · 고른 모델 ${picked} 는 목록에 없습니다`}${await renewList("claude")}`,
       };
     }
     if (engine === "openai") {
@@ -268,7 +277,7 @@ export async function testAiKeyAction(engine: string): Promise<KeyTest> {
         ok: true,
         message: `연결됨 · 모델 ${r.models.length}개 · ${
           missing.length ? `고른 모델 ${missing.join(", ")} 는 목록에 없습니다` : `${picked.join(", ")} 사용 가능`
-        }`,
+        }${await renewList("openai")}`,
       };
     }
     if (engine === "openclaw") {
@@ -393,6 +402,21 @@ export async function saveDiaryAiAction(formData: FormData) {
   await requireAdmin();
   await saveConfig({ diaryAi: formData.get("on") === "1" ? "on" : null });
   redirect("/admin/settings?out=saved&at=diary-ai#diary-ai");
+}
+
+/** MCP 서버(MYH-301). 끄면 지운다 - 처음 값이 끔이다 */
+export async function saveMcpAction(formData: FormData) {
+  await requireAdmin();
+  await saveConfig({ mcpServer: formData.get("on") === "1" ? "on" : null });
+  redirect("/admin/settings?out=saved&at=mcp#mcp");
+}
+
+/** MCP 서버에 OAuth 로 연결된 앱 끊기(MYH-301). 그 앱의 토큰은 바로 못 쓴다 */
+export async function revokeMcpGrantAction(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (Number.isSafeInteger(id) && id > 0) await revokeGrant(id);
+  redirect("/admin/settings?out=revoked&at=mcp#mcp");
 }
 
 /**

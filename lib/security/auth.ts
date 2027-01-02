@@ -88,6 +88,45 @@ export async function signIn() {
   await session.save();
 }
 
+const AFTER_LOGIN_COOKIE = "myhome_after_login";
+/** 로그인 뒤 돌아갈 수 있는 곳은 AI 도구 연결의 동의 화면(MYH-301)뿐이다 - 아무 주소로나 보내지 않는다 */
+const AFTER_LOGIN_PAGE = "/oauth/consent";
+
+/**
+ * AI 도구가 허락을 청하러 왔는데 로그인이 안 돼 있을 때, 그 요청(쿼리)을 잠깐(10분) 적어 둔다
+ * (MYH-301). 로그인하면 동의 화면으로 이어진다. 쿠키는 4KB 까지라 긴 것은 적지 않는다
+ */
+export async function rememberAfterLogin(query: string) {
+  if (!query || query.length > 3000) return;
+  (await cookies()).set(AFTER_LOGIN_COOKIE, query, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: site.url.startsWith("https://"),
+    path: "/",
+    maxAge: 600,
+  });
+}
+
+export async function forgetAfterLogin() {
+  (await cookies()).delete(AFTER_LOGIN_COOKIE);
+}
+
+/**
+ * 로그인했다. 적어 둔 요청이 있으면 동의 화면으로(적어 둔 것은 지운다), 없으면 대시보드로.
+ *
+ * 동의 화면(페이지)으로 바로 보낸다. /oauth/authorize(경로 처리기)를 거치게 하면, 로그인
+ * 액션의 이동은 화면만 바꿔 끼우는 것이라 주소가 /oauth/authorize 에 남고, 동의 화면의
+ * 「허락」 이 그 주소로 가서 405 가 난다
+ */
+export async function takeAfterLogin() {
+  const jar = await cookies();
+  const query = jar.get(AFTER_LOGIN_COOKIE)?.value;
+  if (!query) return "/admin";
+  jar.delete(AFTER_LOGIN_COOKIE);
+  // 쿼리로만 쓴다 - 다시 인코딩해서 경로나 다른 주소로 새지 않게 한다
+  return `${AFTER_LOGIN_PAGE}?${new URLSearchParams(query).toString()}`;
+}
+
 /**
  * 저장된 비밀번호를 가져온다. 없으면 환경변수 값으로 한 번 만들어 넣는다.
  *

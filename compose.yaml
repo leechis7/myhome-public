@@ -77,6 +77,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       AI_ENGINES: ${AI_ENGINES:-}
       MYHOME_API_TOKEN_SHA256: ${MYHOME_API_TOKEN_SHA256:-}
+      MCP_SERVER: ${MCP_SERVER:-}
       # 선택(MYH-297). 내 서비스 링크를 다른 주소로 검사한다(클릭 주소 → 검사 주소 JSON)
       LINK_HEALTHCHECK_OVERRIDES: ${LINK_HEALTHCHECK_OVERRIDES:-}
       OPENCLAW_URL: ${OPENCLAW_URL:-}

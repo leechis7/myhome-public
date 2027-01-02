@@ -11,6 +11,7 @@ import {
   recordFailure,
   setFirstPassword,
   signIn,
+  takeAfterLogin,
   tooManyAttempts,
 } from "@/lib/security/auth";
 import { matchesSetupCode } from "@/lib/security/setup-code";
@@ -41,8 +42,8 @@ export async function login(formData: FormData) {
   await clearFailures(key);
   await signIn();
   // 들어오면 대시보드(MYH-234). 새 메시지가 맨 앞 칸이다 - 남이 보낸 것이라 늦게
-  // 보면 곤란하다
-  redirect("/admin");
+  // 보면 곤란하다. AI 도구의 허락 요청을 받다가 로그인했으면 동의 화면으로 간다(MYH-301)
+  redirect(await takeAfterLogin());
 }
 
 /**

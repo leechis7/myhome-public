@@ -308,6 +308,7 @@ cd ~ && sudo rm -rf ~/myhome       # .env · compose.yaml (설치 폴더에 둔 
 | AI 프롬프트 | `BOOK_SUMMARY_PROMPT` | 책 소개 요약 프롬프트. `{제목}` · `{지은이}` · `{소개글}` 자리에 해당 책의 정보가 들어간다. 줄바꿈은 `\n`. 비우면 기본값 |
 | 내 서비스 | `LINK_HEALTHCHECK_OVERRIDES` | 내 서비스 링크 상태를 다른 주소로 검사한다. 컨테이너에서 접근할 수 없는 주소(Tailscale Serve 등)에 사용한다. 클릭 주소와 검사 주소의 JSON(예: `{"https://control.example:8443":"http://host.docker.internal:18789/healthz"}`). 화면의 링크와 저장된 주소는 변경하지 않으며, URL 전체가 일치하는 항목만 대체한다. HTTP(S) 주소만 지원하고, 설정이 잘못되면 원래 주소로 검사한다 |
 | 홈페이지 API | `MYHOME_API_TOKEN_SHA256` | 홈페이지 API(`/api/v1/todos` · `memos` · `events` · `drafts` · `meetings`) 토큰의 sha256. 일반적으로 화면에서 발급한다(한 번만 표시). 비우면 API 가 모두 차단된다 |
+| 홈페이지 API | `MCP_SERVER` | MCP 서버(`/api/mcp`) 사용 여부. `on` 이면 MCP 를 지원하는 AI 도구가 위 토큰(Claude Code · OpenClaw 등) 또는 OAuth(Claude 앱 · ChatGPT)로 연결한다. 비우면 꺼지고, 꺼져 있으면 해당 주소와 OAuth 주소는 404 로 응답한다 |
 | 통계 · 감시 | `UMAMI_WEBSITE_ID` | [umami](https://umami.is/) 방문 통계. 비우면 추적 스크립트가 출력되지 않는다 |
 | 통계 · 감시 | `MONITORING_DASHBOARD` | 관리 › 감시 화면에 삽입할 Grafana 대시보드 경로. 비우면 메뉴에서 제외된다 |
 
@@ -344,9 +345,15 @@ OpenAI(`gpt-transcribe`, 유료)를 지원하며, 앞쪽 엔진이 실패하거�
 넘지 않는다. 올린 파일(m4a · mp3 …)은 도커 이미지에 포함된 ffmpeg 로 16kHz 1분 조각으로 풀어 암호화해 두고, 회의 화면에서
 다시 듣거나 지울 수 있다. 이미지 밖에서 실행할 때 ffmpeg 가 없으면 파일을 통째로 전송한다(OpenAI 는 25MB 까지).
 
-**연결 확인과 사용량.** 엔진마다 「연결 확인」 버튼이 저장된 키로 모델 목록만 받아 본다(비용 없음).
+**모델 목록.** Claude · OpenAI 의 모델 칸은 저장된 키로 회사의 모델 목록을 하루에 한 번 받아 채운다(`lib/ai/model-catalog.ts`).
+글 모델과 받아쓰기 모델을 나누고, 계열(Haiku · Sonnet · Opus · Fable, Luna · Terra · Sol · Astra)마다 최신 정식 버전과 바로 전
+버전만 보인다. 같은 버전의 별칭과 날짜가 붙은 스냅샷은 하나로 보이고, 종료일이 잡힌 모델에는 종료일을 붙인다. 새 모델은 다시 배포하지
+않아도 보인다. 이미 고른 모델이 목록에서 빠져도 선택은 그대로 둔다. 목록을 받지 못하면 마지막으로 받은 목록을, 받은 적이 없으면 코드의
+목록을 쓴다. 단가를 모르는 모델은 「비용 추정 불가」 로 표시한다.
+
+**연결 확인과 사용량.** 엔진마다 「연결 확인」 버튼이 저장된 키로 모델 목록만 받아 본다(비용 없음). Claude · OpenAI 는 이때 모델 칸의 목록도 새로 받는다.
 내 공간 › AI 의 「📊 사용량」 탭은 달마다(지난 달도 고를 수 있다) 엔진 · 모델 · 일마다 호출 횟수 · 토큰 · 음성 길이 · 어림 비용을 모아 보이고, 아래에 부른 것 하나하나의 상세 목록(100건씩)을 보여 준다(`ai_usage` 테이블,
-요청한 글은 저장하지 않는다). 비용은 표준 가격으로 계산한 추정치이며, Gemini 무료 등급과 OpenClaw 는 $0 으로 계산한다.
+요청한 글은 저장하지 않는다). 비용은 표준 가격으로 계산한 추정치이며, Gemini 무료 등급과 OpenClaw 는 $0 으로 계산한다. 단가를 모르는 모델은 「비용 추정 불가」 로 보이고 합계에서 빠진다.
 
 **OpenClaw 연동 방법**
 
@@ -394,6 +401,31 @@ OpenAI(`gpt-transcribe`, 유료)를 지원하며, 앞쪽 엔진이 실패하거�
 초안만). `/api/v1/meetings` · `/api/v1/meetings/{id}` 로 회의 요약 · 회의록 · 대본을 조회할 수 있다(조회 전용). OpenClaw 에는 [`integrations/openclaw/myhome`](integrations/openclaw/myhome) 스킬을
 `~/.openclaw/workspace/skills/myhome` 에 설치하고, 토큰을 `~/.config/myhome/api-token`(권한 600)에
 저장한다. 그러면 「이번 주 할 일 정리해서 홈페이지에 넣어줘」 같은 요청이 가능해진다.
+
+**MCP 서버.** 환경설정 › 홈페이지 API 에서 「MCP 서버를 연다」 를 켜면 `/api/mcp` 주소 하나로
+같은 기능을 [MCP(Model Context Protocol)](https://modelcontextprotocol.io) 도구로 제공한다. AI 도구가
+접속하면 도구 목록과 입력 형식을 서버가 직접 알려 주므로, 도구마다 연결 코드를 따로 만들지 않아도 된다.
+인증 방식은 두 가지다.
+
+- **토큰** - 홈페이지 API 와 같은 토큰을 사용한다. Claude Code 에서는 다음과 같이 연결한다.
+
+  ```sh
+  claude mcp add --transport http myhome https://내-도메인/api/mcp --header "Authorization: Bearer 토큰"
+  ```
+
+- **OAuth** - 토큰 입력란이 없는 Claude 앱 · ChatGPT 용이다. 앱의 커넥터(커스텀 MCP 서버) 추가에
+  `https://내-도메인/api/mcp` 주소만 입력하면 이 사이트의 로그인 · 동의 화면이 열리고, 관리자가 「허락」 을
+  누르면 연결된다. 허락한 앱은 환경설정 › 홈페이지 API › MCP 서버에 표시되며 「연결 끊기」 로 해제한다.
+  앱이 스스로 등록하는 방식(Dynamic Client Registration)과 PKCE(S256)를 사용하고, 접근 토큰은 1시간,
+  갱신 토큰은 90일(갱신할 때마다 교체)이며 DB 에는 sha256 만 저장한다. 사이트가 HTTPS(443)로
+  공개되어 있어야 하고 `SITE_URL` 이 실제 주소와 같아야 한다. ChatGPT 는 커스텀 MCP 서버를 지원하는
+  요금제에서만 연결할 수 있다.
+
+제공하는 도구는 `list_todos` · `add_todo` · `complete_todo`(남은 할 일 완료) · `list_memos` · `add_memo` ·
+`list_events` · `save_draft` · `list_meetings` · `get_meeting` 이다. 삭제 · 수정 · 공개 도구는 없다.
+프로토콜은 2026-07-28 개정(요청마다 버전 전달)과 이전 개정(2025-03-26 ~ 2025-11-25, `initialize`)을
+모두 지원하며, 응답은 스트림 없이 JSON 으로 한다. 도구 호출은 1분에 60회로 제한한다. 연결한 AI 도구의
+회사가 주고받은 내용을 읽게 되므로 기본값은 꺼짐이다.
 
 새 AI 엔진을 연동하는 방법(코드)은 [`lib/ai/README.md`](lib/ai/README.md) 를 참고한다.
 

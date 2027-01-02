@@ -1,5 +1,6 @@
 import { GeminiError } from "@/lib/ai/gemini";
 import type { Usage } from "@/lib/ai/prices";
+import type { OpenAiModel } from "@/lib/ai/model-catalog";
 import { errorOf } from "@/lib/ai/claude";
 import { toOpenAi, type ChatTurn } from "@/lib/ai/openclaw";
 
@@ -162,4 +163,16 @@ export async function testOpenAiKey(key: string) {
   if (!res.ok) return { ok: false as const, status: res.status, message: await errorOf(res) };
   const body = (await res.json()) as { data?: { id: string }[] };
   return { ok: true as const, models: (body.data ?? []).map((m) => m.id) };
+}
+
+/** 모델 목록(MYH-300). 차례는 믿지 않는다 - 분류 · 정렬은 lib/ai/model-catalog.ts 가 한다 */
+export async function listOpenAiModels(key: string, { timeoutMs = 15_000 } = {}) {
+  const res = await fetch(`${API}/models`, {
+    headers: { authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(timeoutMs),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`OpenAI 모델 목록 ${res.status}`);
+  const body = (await res.json()) as { data?: OpenAiModel[] };
+  return body.data ?? [];
 }

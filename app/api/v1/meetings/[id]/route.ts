@@ -1,5 +1,5 @@
 import { apiAuthorized, logApi, unauthorized } from "@/lib/api/auth";
-import { getMeeting } from "@/lib/my-space/meetings";
+import { meetingDetail } from "@/lib/api/my-space";
 import { hasSecretKey } from "@/lib/security/secret-crypto";
 
 /**
@@ -12,20 +12,9 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await apiAuthorized(request))) return unauthorized();
   if (!hasSecretKey()) return Response.json({ error: "no SECRETS_KEY" }, { status: 503 });
-  const id = Number((await params).id);
-  if (!Number.isSafeInteger(id) || id <= 0) return Response.json({ error: "not found" }, { status: 404 });
-  const m = await getMeeting(id);
-  logApi(request, `get #${id}${m ? "" : " (없음)"}`);
-  if (!m) return Response.json({ error: "not found" }, { status: 404 });
-  return Response.json({
-    id: m.id,
-    title: m.title,
-    startedAt: m.startedAt,
-    endedAt: m.endedAt,
-    source: m.source,
-    summary: m.summary,
-    minutes: m.minutes,
-    transcript: m.chunks.map((c) => c.text).filter(Boolean).join("\n"),
-    handoff: m.handoff,
-  });
+  const { id } = await params;
+  const found = await meetingDetail(id);
+  logApi(request, `get #${id}${found ? "" : " (없음)"}`);
+  if (!found) return Response.json({ error: "not found" }, { status: 404 });
+  return Response.json(found);
 }

@@ -17,9 +17,11 @@ import { inboxDisabled } from "@/lib/telegram/bot";
 import { notifyTelegram } from "@/lib/telegram/notify";
 import { remindersOn } from "@/lib/site/settings";
 import { runMeetingAlerts } from "@/lib/my-space/meeting-alerts";
+import { refreshModelCatalog } from "@/lib/ai/model-catalog-store";
 
 /**
  * 미리 알림을 5분마다 보낸다(MYH-258). 앱이 뜰 때 instrumentation.ts 가 건다.
+ * 같은 타이머가 하루에 한 번 AI 모델 목록도 새로 받는다(MYH-300).
  * 알림 때는 거의 정각 · 30분이라 시계의 5분 눈금에 맞춰 돈다. 구글 캘린더는
  * 캘린더 화면과 같은 5분 캐시를 쓰므로 구글에는 많아야 5분에 한 번 간다
  *
@@ -160,8 +162,14 @@ export function startReminderTicker() {
   if (g[STARTED]) return;
   g[STARTED] = true;
   let last = 0;
+  let lastModels = 0;
   const tick = async () => {
     const now = new Date();
+    // AI 모델 목록(MYH-300). 한 시간마다 보고, 받은 지 하루가 지났을 때만 새로 받는다
+    if (now.getTime() - lastModels > 60 * MINUTE) {
+      lastModels = now.getTime();
+      await refreshModelCatalog().catch((error) => console.warn("[ai] 모델 목록 확인을 건너뜀:", error));
+    }
     try {
       const sent = await runReminders(now);
       if (sent) console.info(`[reminders] ${sent}개 보냄`);

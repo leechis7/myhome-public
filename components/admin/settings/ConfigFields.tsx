@@ -7,7 +7,8 @@ import {
   type SettingName,
 } from "@/lib/site/settings";
 import SubmitButton from "@/components/SubmitButton";
-import { MODEL_CHOICES } from "@/lib/ai/engines";
+import { MODEL_CHOICES, type ModelSetting } from "@/lib/ai/engines";
+import { modelChoices } from "@/lib/ai/model-catalog-store";
 
 const field =
   "w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40";
@@ -36,8 +37,11 @@ type Row = {
   label: string;
   hint: string;
   placeholder: string;
-  /** 고르는 칸(모델, MYH-289). 처음 것이 처음 값 */
-  choices?: readonly { id: string; label: string }[];
+  /**
+   * 고르는 칸(모델, MYH-289). 목록은 받아온 모델(MYH-300) - 없으면 코드의 목록. 처음 값은
+   * 코드의 목록의 첫 것
+   */
+  model?: ModelSetting;
 };
 
 const ROWS: Row[] = [
@@ -94,7 +98,7 @@ const ROWS: Row[] = [
     label: "Gemini 모델",
     hint: "자동이면 가벼운 일은 flash-lite 부터, 받아쓰기는 flash 부터 쓰고, 한도를 넘거나 붐비면 다른 모델로 넘어갑니다.",
     placeholder: "",
-    choices: MODEL_CHOICES.geminiModel,
+    model: "geminiModel",
   },
   {
     name: "anthropicApiKey",
@@ -105,9 +109,9 @@ const ROWS: Row[] = [
   {
     name: "claudeModel",
     label: "Claude 모델",
-    hint: "회의록 · 대본 다듬기처럼 긴 글에는 Sonnet 이 낫고, 짧은 분류에는 Haiku 로 충분합니다. 가격은 100만 토큰당이며, 내 공간 › AI › 사용량 탭에서 어림 비용을 봅니다.",
+    hint: "회의록 · 대본 다듬기처럼 긴 글에는 Sonnet 이 낫고, 짧은 분류에는 Haiku 로 충분합니다. 가격은 100만 토큰당이며, 내 공간 › AI › 사용량 탭에서 어림 비용을 봅니다. 목록은 하루에 한 번 회사에서 새로 받고, 「연결 확인」 을 누르면 바로 받습니다. 단가를 모르는 새 모델은 「비용 추정 불가」 로 보입니다.",
     placeholder: "",
-    choices: MODEL_CHOICES.claudeModel,
+    model: "claudeModel",
   },
   {
     name: "openaiApiKey",
@@ -118,16 +122,16 @@ const ROWS: Row[] = [
   {
     name: "openaiModel",
     label: "OpenAI 글 모델",
-    hint: "요약 · 회의록 · 다듬기처럼 글을 다루는 일에 씁니다. 가격은 100만 토큰당이며, 내 공간 › AI › 사용량 탭에서 어림 비용을 봅니다.",
+    hint: "요약 · 회의록 · 다듬기처럼 글을 다루는 일에 씁니다. 가격은 100만 토큰당이며, 내 공간 › AI › 사용량 탭에서 어림 비용을 봅니다. 목록은 하루에 한 번 회사에서 새로 받고, 「연결 확인」 을 누르면 바로 받습니다. 단가를 모르는 새 모델은 「비용 추정 불가」 로 보입니다.",
     placeholder: "",
-    choices: MODEL_CHOICES.openaiModel,
+    model: "openaiModel",
   },
   {
     name: "openaiListenModel",
     label: "OpenAI 받아쓰기 모델",
-    hint: "용어집을 낱말 목록(keywords)으로 넘기는 것은 gpt-transcribe 뿐입니다. 한 번에 25MB(우리 녹음으로 13분쯤)까지 받습니다.",
+    hint: "용어집을 낱말 목록(keywords)으로 넘기는 것은 gpt-transcribe 뿐입니다. 한 번에 25MB(우리 녹음으로 13분쯤)까지 받습니다. 목록은 하루에 한 번 회사에서 새로 받고, 「연결 확인」 을 누르면 바로 받습니다. 단가를 모르는 새 모델은 「비용 추정 불가」 로 보입니다.",
     placeholder: "",
-    choices: MODEL_CHOICES.openaiListenModel,
+    model: "openaiListenModel",
   },
   {
     name: "openclawUrl",
@@ -216,6 +220,14 @@ export default async function ConfigFields({
   notice?: string;
 }) {
   const [sources, config] = await Promise.all([configSources(), siteConfig()]);
+  const choices = names.some((n) => Object.hasOwn(MODEL_CHOICES, n))
+    ? await modelChoices({
+        geminiModel: config.geminiModel,
+        claudeModel: config.claudeModel,
+        openaiModel: config.openaiModel,
+        openaiListenModel: config.openaiListenModel,
+      })
+    : null;
   const canEncrypt = hasSecretKey();
   const message = notice ? notices[notice] : undefined;
   const rows = ROWS.filter((r) => names.includes(r.name));
@@ -230,7 +242,8 @@ export default async function ConfigFields({
       ) : null}
       <form action={saveOutsideAction} aria-label={label} className="space-y-4">
         <input type="hidden" name="anchor" value={anchor} />
-        {rows.map((row) => {          const source = sources[row.name];
+        {rows.map((row) => {
+          const source = sources[row.name];
           const secret = SETTINGS[row.name].kind === "secret";
           const env = SETTINGS[row.name].env;
           return (
@@ -270,17 +283,17 @@ export default async function ConfigFields({
                     </label>
                   ) : null}
                 </>
-              ) : row.choices ? (
+              ) : row.model && choices ? (
                 <select
                   // 저장하면 폼이 처음 값으로 되돌아간다(React 19 의 폼 액션). 고른 값이 바뀌면
                   // 새로 그려 저장한 값을 보이게 한다(MYH-289)
                   key={config[row.name] ?? ""}
                   id={`out-${row.name}`}
                   name={row.name}
-                  defaultValue={source === "db" ? (config[row.name] ?? "") : row.choices[0].id}
+                  defaultValue={source === "db" ? (config[row.name] ?? "") : MODEL_CHOICES[row.model][0].id}
                   className={`${field} mt-1`}
                 >
-                  {row.choices.map((c) => (
+                  {choices[row.model].map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.label}
                     </option>

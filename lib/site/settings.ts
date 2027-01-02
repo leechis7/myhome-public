@@ -80,6 +80,8 @@ export const SETTINGS = {
    * 만들 때 한 번만 보여 준다. .env 에도 토큰이 아니라 sha256 을 적는다
    */
   apiTokenHash: { env: "MYHOME_API_TOKEN_SHA256", kind: "text" },
+  /** MCP 서버(`/api/mcp`)를 여는가(MYH-301). 위 토큰으로 AI 도구가 연결한다. 처음은 끔 */
+  mcpServer: { env: "MCP_SERVER", kind: "onoff" },
   /** AI 엔진의 차례 · 사용: openclaw,-gemini (앞이 먼저, - 는 끔. MYH-246) */
   aiEngines: { env: "AI_ENGINES", kind: "list" },
   /** 오픈클로 게이트웨이(MYH-246). 주소 · 토큰 · 에이전트 */
@@ -381,6 +383,11 @@ export async function meetingPolishOn() {
 /** 할 일 · 일정 미리 알림을 켰는가(MYH-258) */
 export async function remindersOn() {
   return isOn((await siteConfig()).telegramReminders);
+}
+
+/** MCP 서버를 켰는가(MYH-301). .env 가 먼저, 처음은 끔 */
+export async function mcpOn() {
+  return isOn((await siteConfig()).mcpServer);
 }
 
 /** AI 비서를 켰는가(MYH-260) */

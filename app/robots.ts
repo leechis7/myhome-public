@@ -15,8 +15,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // 관리 화면은 색인할 이유가 없다
-      disallow: "/admin",
+      // 관리 화면 · AI 도구 연결(OAuth) 화면은 색인할 이유가 없다
+      disallow: ["/admin", "/oauth"],
     },
     sitemap: `${site.url}/sitemap.xml`,
     host: site.url,

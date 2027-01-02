@@ -6,6 +6,7 @@ import KeyTestButton from "@/components/admin/settings/KeyTestButton";
 import ListenEngineSettings from "@/components/admin/settings/ListenEngineSettings";
 import TaskEngineSettings from "@/components/admin/settings/TaskEngineSettings";
 import ApiSettings from "@/components/admin/settings/ApiSettings";
+import McpSettings from "@/components/admin/settings/McpSettings";
 import BookSourceSettings from "@/components/admin/settings/BookSourceSettings";
 import SummaryPromptSettings from "@/components/admin/settings/SummaryPromptSettings";
 import CalendarSettings from "@/components/admin/settings/CalendarSettings";
@@ -226,6 +227,7 @@ export default async function AdminIntegrationsPage({
 
         <Integration id="api" title="홈페이지 API">
           <ApiSettings notice={outNotice("api")} />
+          <McpSettings notice={outNotice("mcp")} />
         </Integration>
 
         {/* 검색엔진 소유 확인(MYH-257). 구글 · 네이버 · 빙 */}

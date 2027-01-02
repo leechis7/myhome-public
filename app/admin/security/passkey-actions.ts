@@ -15,6 +15,7 @@ import {
   rememberChallenge,
   requireAdmin,
   signIn,
+  takeAfterLogin,
   takeChallenge,
   tooManyAttempts,
 } from "@/lib/security/auth";
@@ -110,7 +111,7 @@ export async function finishPasskeyLogin(
   await clearFailures(key);
   await signIn();
   // 비밀번호로 들어올 때와 같은 자리로 보낸다
-  redirect("/admin");
+  redirect(await takeAfterLogin());
 }
 
 // --- 관리 -----------------------------------------------------------------

@@ -1079,6 +1079,69 @@ export const aiUsage = pgTable(
   (t) => [index("ai_usage_at_idx").on(t.at)],
 );
 
+/**
+ * MCP 서버에 OAuth 로 붙는 AI 도구(MYH-301). ChatGPT · Claude 앱이 연결할 때 스스로
+ * 등록한다(Dynamic Client Registration). 비밀값이 없는 공개 클라이언트라 PKCE 로 지킨다.
+ * 관리자가 한 번도 허락하지 않은 채 하루가 지난 것은 지운다. 허락한 적이 있는 것은 남긴다 -
+ * 연결을 끊은 뒤 그 앱에서 다시 연결할 때 같은 client_id 로 온다
+ */
+export const oauthClients = pgTable("oauth_clients", {
+  /** client_id. 서버가 만든 무작위 값 */
+  id: text("id").primaryKey(),
+  /** 동의 화면에 보일 이름(AI 도구가 적어 낸 것) */
+  name: text("name").notNull(),
+  /** 돌아갈 주소들. 등록한 것과 글자까지 같아야 한다 */
+  redirectUris: text("redirect_uris").array().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** 관리자가 처음 허락한 때. 비어 있으면 등록만 한 것이다 */
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+});
+
+/**
+ * 관리자가 허락한 연결 하나(MYH-301). 허락하면 인가 코드를 잠깐 담아 두었다가, AI 도구가
+ * 코드를 토큰으로 바꾸면 코드를 지우고 토큰을 담는다. 코드 · 토큰은 sha256 만 둔다 -
+ * DB 가 새도 토큰은 나가지 않는다. 갱신할 때마다 접근 · 갱신 토큰을 함께 바꾼다
+ * (lib/oauth/store.ts 의 refreshTokens)
+ */
+export const oauthGrants = pgTable(
+  "oauth_grants",
+  {
+    id: serial("id").primaryKey(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClients.id, { onDelete: "cascade" }),
+    scope: text("scope").notNull(),
+    /** 인가 코드(한 번만, 1분). 토큰으로 바꾸면 비운다 */
+    codeHash: text("code_hash"),
+    codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
+    /** PKCE. 코드를 바꿀 때 code_verifier 의 sha256 과 견준다 */
+    codeChallenge: text("code_challenge"),
+    /** 허락을 청할 때의 돌아갈 주소. 코드를 바꿀 때 같은 것을 내야 한다 */
+    redirectUri: text("redirect_uri"),
+    accessHash: text("access_hash"),
+    accessExpiresAt: timestamp("access_expires_at", { withTimezone: true }),
+    refreshHash: text("refresh_hash"),
+    refreshExpiresAt: timestamp("refresh_expires_at", { withTimezone: true }),
+    /** 바로 앞의 갱신 토큰. 답이 가다 끊겨 다시 낸 것인지, 훔친 것을 다시 쓴 것인지 가린다 */
+    prevRefreshHash: text("prev_refresh_hash"),
+    rotatedAt: timestamp("rotated_at", { withTimezone: true }),
+    /**
+     * 마지막으로 바꿀 때 쓴 무작위 값. 새 토큰은 「앞의 갱신 토큰 + 이 값」 으로 만든다 - 앞의 것이
+     * 잠깐 사이 다시 오면 같은 토큰을 다시 만들어 준다. 이 값만으로는 토큰을 만들 수 없다
+     */
+    rotationNonce: text("rotation_nonce"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("oauth_grants_code_key").on(t.codeHash),
+    uniqueIndex("oauth_grants_access_key").on(t.accessHash),
+    uniqueIndex("oauth_grants_refresh_key").on(t.refreshHash),
+    index("oauth_grants_prev_refresh_idx").on(t.prevRefreshHash),
+    index("oauth_grants_client_idx").on(t.clientId),
+  ],
+);
+
 export type Profile = typeof profile.$inferSelect;
 export type Career = typeof careers.$inferSelect;
 export type Skill = typeof skills.$inferSelect;
@@ -1098,4 +1161,6 @@ export type Todo = typeof todos.$inferSelect;
 export type Meeting = typeof meetings.$inferSelect;
 export type SiteSettings = typeof siteSettings.$inferSelect;
 export type Code = typeof codes.$inferSelect;
+export type OAuthClient = typeof oauthClients.$inferSelect;
+export type OAuthGrant = typeof oauthGrants.$inferSelect;
 export type CodeGroupRow = typeof codeGroups.$inferSelect;

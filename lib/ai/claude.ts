@@ -1,4 +1,5 @@
 import { GeminiError } from "@/lib/ai/gemini";
+import type { AnthropicModel } from "@/lib/ai/model-catalog";
 import type { ChatTurn } from "@/lib/ai/openclaw";
 import type { Usage } from "@/lib/ai/prices";
 
@@ -97,6 +98,30 @@ export async function errorOf(res: Response) {
   } catch {
     return "";
   }
+}
+
+/**
+ * 모델 목록(MYH-300). Anthropic 은 최신순으로 준다 - enough 가 참이면(계열마다 필요한 버전을
+ * 다 모았다) 다음 쪽을 받지 않는다. 많아야 pages 쪽
+ */
+export async function listClaudeModels(
+  key: string,
+  enough: (models: AnthropicModel[]) => boolean,
+  { pages = 5, timeoutMs = 15_000 } = {},
+) {
+  const models: AnthropicModel[] = [];
+  let after = "";
+  for (let i = 0; i < pages; i++) {
+    const res = await send(`${API}/models?limit=20${after ? `&after_id=${encodeURIComponent(after)}` : ""}`, key, {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw new Error(`Claude 모델 목록 ${res.status}`);
+    const body = (await res.json()) as { data?: AnthropicModel[]; has_more?: boolean; last_id?: string };
+    models.push(...(body.data ?? []));
+    if (!body.has_more || !body.last_id || enough(models)) break;
+    after = body.last_id;
+  }
+  return models;
 }
 
 /** 키가 되는지(MYH-289). 모델 목록만 받는다 - 돈이 들지 않는다 */

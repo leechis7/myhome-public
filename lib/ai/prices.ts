@@ -55,6 +55,24 @@ export function costOf({ engine, model, inputTokens = 0, outputTokens = 0, secon
   return 0;
 }
 
+/**
+ * 단가를 아는 모델인가(MYH-300). Claude · OpenAI 만 돈이 든다 - 그 밖(Gemini 무료 등급 ·
+ * 오픈클로)은 늘 안다고 본다. 모르는 모델의 비용은 0 이 아니라 「비용 추정 불가」 로 보인다
+ */
+export function hasPrice(engine: string, model: string) {
+  if (engine === "claude") return Object.hasOwn(CLAUDE, model);
+  if (engine === "openai") return Object.hasOwn(OPENAI_TEXT, model) || Object.hasOwn(OPENAI_LISTEN, model);
+  return true;
+}
+
+/** 모델 목록에 붙일 단가. 「$2 / $10」 · 「$0.0045/분」 · 「비용 추정 불가」 */
+export function priceNote(engine: "claude" | "openai", model: string) {
+  const table: Record<string, Rate> = engine === "claude" ? CLAUDE : OPENAI_TEXT;
+  if (Object.hasOwn(table, model)) return `$${table[model].input} / $${table[model].output}`;
+  if (engine === "openai" && Object.hasOwn(OPENAI_LISTEN, model)) return `$${OPENAI_LISTEN[model]}/분`;
+  return "비용 추정 불가";
+}
+
 /** 0.0123 → 「$0.012」, 아주 작으면 「$0.001 미만」 */
 export function formatUsd(usd: number) {
   if (usd === 0) return "$0";
